@@ -1,0 +1,97 @@
+openapi: 3.0.1
+info:
+  title: School Management API
+  version: 0.2.0
+servers:
+  - url: http://localhost:4000
+paths:
+  /api/health:
+    get:
+      summary: Health
+      responses:
+        '200': { description: ok }
+  /api/auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        '200': { description: ok }
+  /api/users/me:
+    get:
+      summary: Get current user
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: ok }
+    put:
+      summary: Update profile
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+  /api/schools:
+    get:
+      summary: List schools
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: ok }
+  /api/schools/{id}/branding:
+    get:
+      summary: Get branding
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: ok }
+    put:
+      summary: Update branding
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+  /api/attendance/sync:
+    post:
+      summary: Bulk attendance sync (teacher offline)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                records:
+                  type: array
+                  items:
+                    type: object
+  /api/fees:
+    get:
+      summary: List fees
+      security: [{ bearerAuth: [] }]
+    post:
+      summary: Create fee
+      security: [{ bearerAuth: [] }]
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

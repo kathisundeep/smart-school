@@ -1,0 +1,7 @@
+id,title,description,priority,estimate_hours,status
+1,Attendance offline,Teacher app offline attendance sync,high,16,To Do
+2,Fees payment flow,Mock payment integration and webhook,high,12,To Do
+3,Branding per school,Logo/colors editable per school,high,8,To Do
+4,Theme toggle,Dark/light theme with persistence,medium,4,To Do
+5,i18n,English/Telugu/Hindi support,medium,8,To Do
+6,Profile update,Settings profile update,medium,4,To Do

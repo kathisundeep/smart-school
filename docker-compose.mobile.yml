@@ -1,0 +1,168 @@
+version: '3.8'
+
+services:
+  # Enhanced backend with mobile support
+  smart-school-backend:
+    build:
+      context: ./backend
+      dockerfile: ../infra/backend.Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/smartschool
+      - JWT_SECRET=your-super-secret-jwt-key
+      - JWT_REFRESH_SECRET=your-refresh-secret
+      - PORT=4000
+      - NODE_ENV=production
+      - CORS_ORIGIN=exp://192.168.1.100:8081,http://localhost:3000
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./backend/uploads:/app/uploads
+    networks:
+      - smart-school-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+
+  # Database
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=smartschool
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - smart-school-network
+    restart: unless-stopped
+
+  # Redis for caching and sessions
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - smart-school-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.25'
+
+  # Web frontend (optional)
+  smart-school-web:
+    build:
+      context: ./frontend-web
+      dockerfile: ../infra/frontend.Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NUXT_PUBLIC_API_BASE=http://localhost:4000/api
+    depends_on:
+      - smart-school-backend
+    networks:
+      - smart-school-network
+    restart: unless-stopped
+
+  # Mobile development server (development only)
+  mobile-dev-server:
+    build:
+      context: ./mobile-app
+      dockerfile: Dockerfile.dev
+    ports:
+      - "8081:8081"     # Metro bundler
+      - "19000:19000"   # Expo dev tools
+      - "19001:19001"   # Expo dev tools
+    environment:
+      - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
+      - API_BASE_URL=http://smart-school-backend:4000/api
+    volumes:
+      - ./mobile-app:/app
+      - /app/node_modules
+    depends_on:
+      - smart-school-backend
+    networks:
+      - smart-school-network
+    profiles:
+      - development
+
+  # File storage service (production)
+  minio:
+    image: minio/minio:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin123
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - smart-school-network
+    profiles:
+      - production
+
+  # Nginx reverse proxy (production)
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/nginx.conf:/etc/nginx/nginx.conf
+      - ./infra/ssl:/etc/nginx/ssl
+    depends_on:
+      - smart-school-backend
+      - smart-school-web
+    networks:
+      - smart-school-network
+    profiles:
+      - production
+
+  # Monitoring (optional)
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - smart-school-network
+    profiles:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - smart-school-network
+    profiles:
+      - monitoring
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  grafana_data:
+
+networks:
+  smart-school-network:
+    driver: bridge

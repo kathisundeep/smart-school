@@ -1,0 +1,48 @@
+
+> frontend-web@0.1.0 dev
+> nuxi dev
+
+[2J
+[0f
+Nuxi 3.6.3
+Nuxt 3.6.3 with Nitro 2.12.5
+
+  > Local:    http://localhost:3000/ 
+  > Network:  http://192.168.31.9:3000/
+  > Network:  http://[2409:40f0:308c:7d36:85b:6bf3:69f9:c43f]:3000/
+  > Network:  http://[2409:40f0:308c:7d36:d40e:e13b:2e22:4c8d]:3000/
+
+[nuxt:tailwindcss] ℹ Using Tailwind CSS from ~/assets/css/tailwind.css
+
+ WARN  nuxt-icon v1 has been renamed to @nuxt/icon, please install with npm i -D @nuxt/icon and update your modules config
+
+[nuxt:google-fonts] ◐ Downloading fonts...
+[nuxt:google-fonts] ✔ https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap
+[nuxt:google-fonts] ℹ Inter-normal-300-cyrillic
+[nuxt:google-fonts] ℹ Inter-normal-300
+[nuxt:google-fonts] ℹ Inter-normal-300-greek
+
+ ERROR  (node:61225) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+(Use node --trace-deprecation ... to show where the warning was created)
+
+[nuxt:google-fonts] ℹ Inter-normal-300-latin
+[nuxt:google-fonts] ℹ Plus_Jakarta_Sans-normal-300-cyrillic
+[nuxt:google-fonts] ℹ Plus_Jakarta_Sans-normal-300
+[nuxt:google-fonts] ℹ Plus_Jakarta_Sans-normal-300-latin
+[nuxt:google-fonts] ℹ Space_Grotesk-normal-300
+[nuxt:google-fonts] ℹ Space_Grotesk-normal-300-latin
+[nuxt:google-fonts] ✔ Download fonts completed.
+[nuxt:google-fonts] 
+
+[nitro]  WARN  Please add compatibilityDate: '2025-09-12' to the config file. Using 2024-04-03 as fallback.
+       More info: https://nitro.build/deploy#compatibility-date
+
+[nuxt:tailwindcss] ℹ Tailwind Viewer: http://localhost:3000/_tailwind/
+[nitro] ✔ Nitro Server built in 2282ms
+
+ ERROR  Failed to resolve entry for package "/Users/sundeep.kathi/Downloads/smart-school/frontend-web/node_modules/.cache/vite/client/deps". The package may have incorrect main/module/exports specified in its package.json.
+
+ℹ Vite client warmed up in 8033ms
+✔ Vite server hmr 30 files in 1728.373ms
+[intlify] Not found 'welcome_back' key in 'en' locale messages.
+[intlify] Not found 'welcome_back' key in 'en' locale messages.

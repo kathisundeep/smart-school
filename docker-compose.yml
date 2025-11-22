@@ -1,0 +1,23 @@
+version: '3.8'
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./backend:/app
+      - ./prisma:/prisma
+    environment:
+      - DATABASE_URL=file:./prisma/dev.db
+  frontend:
+    build:
+      context: .
+      dockerfile: infra/frontend.Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend-web:/app
+    depends_on:
+      - backend

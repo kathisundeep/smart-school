@@ -1,0 +1,49 @@
+{
+  "name": "smart-school",
+  "version": "1.0.0",
+  "description": "School Management System Monorepo (MVP)",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend-web",
+    "frontend-mobile"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:web\" \"npm run dev:mobile\"",
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:web": "npm run dev --workspace=frontend-web",
+    "dev:mobile": "npm run dev --workspace=frontend-mobile",
+    "build": "npm run build:shared && npm run build:backend && npm run build:web && npm run build:mobile",
+    "build:shared": "echo 'Shared modules are TypeScript, no build needed'",
+    "build:backend": "npm run build --workspace=backend",
+    "build:web": "npm run build --workspace=frontend-web",
+    "build:mobile": "npm run build --workspace=frontend-mobile",
+    "build:android": "npm run build:mobile && cd frontend-mobile && npx cap sync android && npx cap build android",
+    "build:ios": "npm run build:mobile && cd frontend-mobile && npx cap sync ios && npx cap build ios",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "setup": "npm install && npm run setup:env",
+    "setup:env": "cp -n .env.example .env || true && cp -n backend/.env.example backend/.env || true && cp -n frontend-web/.env.example frontend-web/.env || true && cp -n frontend-mobile/.env.example frontend-mobile/.env || true"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/node": "^24.3.1",
+    "concurrently": "^7.6.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.2"
+  },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
+  },
+  "dependencies": {
+    "@types/lodash": "^4.17.20",
+    "@types/multer": "^2.0.0",
+    "@types/uuid": "^10.0.0",
+    "lodash": "^4.17.21",
+    "multer": "^2.0.2",
+    "uuid": "^13.0.0"
+  }
+}

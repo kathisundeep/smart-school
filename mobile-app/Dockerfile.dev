@@ -1,0 +1,23 @@
+# Development Dockerfile for React Native with Expo
+FROM node:18-alpine
+
+# Install global dependencies
+RUN npm install -g @expo/cli
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Copy source code
+COPY . .
+
+# Expose ports
+EXPOSE 8081 19000 19001
+
+# Start development server
+CMD ["npm", "start"]

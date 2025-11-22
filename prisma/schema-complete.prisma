@@ -1,0 +1,784 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql" // Production ready
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// SUPER ADMIN & TENANT MANAGEMENT
+// ============================================
+
+model SuperAdmin {
+  id              Int      @id @default(autoincrement())
+  email           String   @unique
+  password        String
+  name            String
+  phone           String?
+  profilePicture  String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  createdSchools  School[] @relation("SchoolCreator")
+}
+
+model School {
+  id               Int      @id @default(autoincrement())
+  code             String   @unique // Unique school code (e.g., "SCH001")
+  name             String   // School name
+  email            String
+  phone            String
+  address          String
+  city             String
+  state            String
+  country          String
+  zipCode          String
+  
+  // Branding
+  logo             String?  // URL or base64
+  primaryColor     String   @default("#1976d2")
+  secondaryColor   String   @default("#424242")
+  accentColor      String   @default("#ff9800")
+  
+  // Subscription
+  subscriptionPlan String   @default("basic") // basic, standard, premium
+  subscriptionStart DateTime @default(now())
+  subscriptionEnd   DateTime?
+  maxStudents      Int      @default(500)
+  maxTeachers      Int      @default(50)
+  
+  // Status
+  isActive         Boolean  @default(true)
+  isTrial          Boolean  @default(true)
+  trialEndsAt      DateTime?
+  
+  // Metadata
+  createdById      Int
+  createdBy        SuperAdmin @relation("SchoolCreator", fields: [createdById], references: [id])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  users            User[]
+  roles            Role[]
+  academicYears    AcademicYear[]
+  classes          Class[]
+  sections         Section[]
+  subjects         Subject[]
+  students         Student[]
+  teachers         Teacher[]
+  parents          Parent[]
+  vendors          Vendor[]
+  classSections    ClassSection[]
+  teacherAssignments TeacherAssignment[]
+  attendances      Attendance[]
+  homework         Homework[]
+  diaryEntries     DiaryEntry[]
+  events           Event[]
+  notifications    Notification[]
+  fees             FeeStructure[]
+  chats            Chat[]
+}
+
+// ============================================
+// USER MANAGEMENT & AUTHENTICATION
+// ============================================
+
+model User {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  email           String   
+  username        String?  
+  password        String
+  firstName       String
+  lastName        String
+  phone           String?
+  profilePicture  String?
+  
+  // Role & Permissions
+  roleId          Int
+  role            Role     @relation(fields: [roleId], references: [id])
+  
+  // Status
+  isActive        Boolean  @default(true)
+  emailVerified   Boolean  @default(false)
+  phoneVerified   Boolean  @default(false)
+  lastLogin       DateTime?
+  
+  // Metadata
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  adminProfile    Admin?
+  managementProfile Management?
+  teacherProfile  Teacher?
+  parentProfile   Parent?
+  vendorProfile   Vendor?
+  
+  notifications   Notification[]
+  sentMessages    ChatMessage[] @relation("SentMessages")
+  createdEvents   Event[]
+  auditLogs       AuditLog[]
+
+  @@unique([schoolId, email])
+  @@unique([schoolId, username])
+}
+
+model Role {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  name            String   // ADMIN, MANAGEMENT, TEACHER, PARENT, VENDOR
+  displayName     String
+  description     String?
+  
+  // Permissions stored as JSON array
+  permissions     Json     // ["students.view", "students.create", "attendance.manage", etc.]
+  
+  isSystem        Boolean  @default(false) // System roles can't be deleted
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  users           User[]
+
+  @@unique([schoolId, name])
+}
+
+// ============================================
+// USER PROFILES
+// ============================================
+
+model Admin {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id])
+  
+  // Additional admin-specific fields
+  department      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Management {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id])
+  
+  employeeId      String   @unique
+  department      String
+  designation     String
+  joiningDate     DateTime
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Teacher {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id])
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  
+  employeeId      String   @unique
+  qualification   String
+  specialization  String[]
+  experience      Int      // in years
+  joiningDate     DateTime
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  assignments     TeacherAssignment[]
+  attendances     Attendance[]
+  homework        Homework[]
+  diaryEntries    DiaryEntry[]
+  progressReports ProgressReport[]
+  chats           Chat[] @relation("TeacherChats")
+}
+
+model Parent {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id])
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  
+  occupation      String?
+  workPhone       String?
+  alternateEmail  String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  children        ParentStudent[]
+  chats           Chat[] @relation("ParentChats")
+}
+
+model Vendor {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id])
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  
+  vendorType      String   // transport, canteen, stationery, etc.
+  companyName     String
+  gstNumber       String?
+  panNumber       String?
+  bankDetails     Json?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  services        VendorService[]
+  invoices        VendorInvoice[]
+}
+
+// ============================================
+// ACADEMIC STRUCTURE
+// ============================================
+
+model AcademicYear {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  
+  name            String   // "2024-2025"
+  startDate       DateTime
+  endDate         DateTime
+  isCurrent       Boolean  @default(false)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  classes         Class[]
+  students        Student[]
+  attendances     Attendance[]
+  homework        Homework[]
+  events          Event[]
+  fees            FeeStructure[]
+
+  @@unique([schoolId, name])
+}
+
+model Class {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  academicYearId  Int
+  academicYear    AcademicYear @relation(fields: [academicYearId], references: [id])
+  
+  name            String   // "10th Grade", "Pre-KG", etc.
+  code            String   // "10", "PKG"
+  order           Int      // For sorting
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  classSections   ClassSection[]
+  subjects        Subject[]
+
+  @@unique([schoolId, academicYearId, code])
+}
+
+model Section {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  
+  name            String   // "A", "B", "C"
+  
+  createdAt       DateTime @default(now())
+
+  // Relations
+  classSections   ClassSection[]
+
+  @@unique([schoolId, name])
+}
+
+model ClassSection {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  classId         Int
+  class           Class    @relation(fields: [classId], references: [id])
+  sectionId       Int
+  section         Section  @relation(fields: [sectionId], references: [id])
+  
+  roomNumber      String?
+  maxStrength     Int      @default(40)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  students        Student[]
+  teacherAssignments TeacherAssignment[]
+  attendances     Attendance[]
+  homework        Homework[]
+  diaryEntries    DiaryEntry[]
+
+  @@unique([classId, sectionId])
+}
+
+model Subject {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  classId         Int
+  class           Class    @relation(fields: [classId], references: [id])
+  
+  name            String   // "Mathematics", "Science"
+  code            String   // "MATH", "SCI"
+  type            String   @default("mandatory") // mandatory, optional
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  teacherAssignments TeacherAssignment[]
+  homework        Homework[]
+  progressReports ProgressReport[]
+
+  @@unique([schoolId, classId, code])
+}
+
+// ============================================
+// STUDENT MANAGEMENT
+// ============================================
+
+model Student {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  academicYearId  Int
+  academicYear    AcademicYear @relation(fields: [academicYearId], references: [id])
+  classSectionId  Int
+  classSection    ClassSection @relation(fields: [classSectionId], references: [id])
+  
+  // Student Details
+  admissionNumber String   @unique
+  rollNumber      String
+  firstName       String
+  lastName        String
+  dateOfBirth     DateTime
+  gender          String
+  bloodGroup      String?
+  
+  // Contact (for older students)
+  email           String?
+  phone           String?
+  
+  // Address
+  address         String
+  city            String
+  state           String
+  zipCode         String
+  
+  // Status
+  status          String   @default("active") // active, inactive, transferred
+  joiningDate     DateTime
+  leavingDate     DateTime?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  parents         ParentStudent[]
+  attendances     AttendanceRecord[]
+  homeworkSubmissions HomeworkSubmission[]
+  diaryEntries    DiaryEntry[]
+  progressReports ProgressReport[]
+  feePayments     FeePayment[]
+
+  @@unique([schoolId, academicYearId, rollNumber])
+}
+
+model ParentStudent {
+  id              Int      @id @default(autoincrement())
+  parentId        Int
+  parent          Parent   @relation(fields: [parentId], references: [id])
+  studentId       Int
+  student         Student  @relation(fields: [studentId], references: [id])
+  
+  relationship    String   // father, mother, guardian
+  isPrimary       Boolean  @default(false) // Primary contact
+  
+  createdAt       DateTime @default(now())
+
+  @@unique([parentId, studentId])
+}
+
+// ============================================
+// TEACHER ASSIGNMENT
+// ============================================
+
+model TeacherAssignment {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  teacherId       Int
+  teacher         Teacher  @relation(fields: [teacherId], references: [id])
+  classSectionId  Int
+  classSection    ClassSection @relation(fields: [classSectionId], references: [id])
+  subjectId       Int?
+  subject         Subject? @relation(fields: [subjectId], references: [id])
+  
+  isClassTeacher  Boolean  @default(false)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([teacherId, classSectionId, subjectId])
+}
+
+// ============================================
+// ATTENDANCE MANAGEMENT
+// ============================================
+
+model Attendance {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  classSectionId  Int
+  classSection    ClassSection @relation(fields: [classSectionId], references: [id])
+  academicYearId  Int
+  academicYear    AcademicYear @relation(fields: [academicYearId], references: [id])
+  date            DateTime
+  teacherId       Int
+  teacher         Teacher  @relation(fields: [teacherId], references: [id])
+  
+  // Status
+  isFinalized     Boolean  @default(false)
+  totalPresent    Int      @default(0)
+  totalAbsent     Int      @default(0)
+  totalLate       Int      @default(0)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  records         AttendanceRecord[]
+
+  @@unique([classSectionId, date])
+}
+
+model AttendanceRecord {
+  id              Int      @id @default(autoincrement())
+  attendanceId    Int
+  attendance      Attendance @relation(fields: [attendanceId], references: [id])
+  studentId       Int
+  student         Student  @relation(fields: [studentId], references: [id])
+  
+  status          String   // present, absent, late, holiday, leave
+  arrivalTime     DateTime?
+  remarks         String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([attendanceId, studentId])
+}
+
+// ============================================
+// HOMEWORK & DIARY
+// ============================================
+
+model Homework {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  classSectionId  Int
+  classSection    ClassSection @relation(fields: [classSectionId], references: [id])
+  subjectId       Int
+  subject         Subject  @relation(fields: [subjectId], references: [id])
+  teacherId       Int
+  teacher         Teacher  @relation(fields: [teacherId], references: [id])
+  
+  title           String
+  description     String
+  dueDate         DateTime
+  attachments     Json?    // Array of file URLs
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  submissions     HomeworkSubmission[]
+}
+
+model HomeworkSubmission {
+  id              Int      @id @default(autoincrement())
+  homeworkId      Int
+  homework        Homework @relation(fields: [homeworkId], references: [id])
+  studentId       Int
+  student         Student  @relation(fields: [studentId], references: [id])
+  
+  submittedAt     DateTime?
+  content         String?
+  attachments     Json?    // Array of file URLs
+  
+  // Grading
+  grade           String?
+  feedback        String?
+  gradedAt        DateTime?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([homeworkId, studentId])
+}
+
+model DiaryEntry {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  classSectionId  Int
+  classSection    ClassSection @relation(fields: [classSectionId], references: [id])
+  studentId       Int?
+  student         Student? @relation(fields: [studentId], references: [id])
+  teacherId       Int
+  teacher         Teacher  @relation(fields: [teacherId], references: [id])
+  
+  date            DateTime
+  type            String   // general, specific
+  content         String
+  
+  // Parent acknowledgment
+  viewedByParent  Boolean  @default(false)
+  viewedAt        DateTime?
+  parentRemarks   String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// ============================================
+// PROGRESS & REPORTS
+// ============================================
+
+model ProgressReport {
+  id              Int      @id @default(autoincrement())
+  studentId       Int
+  student         Student  @relation(fields: [studentId], references: [id])
+  teacherId       Int
+  teacher         Teacher  @relation(fields: [teacherId], references: [id])
+  subjectId       Int
+  subject         Subject  @relation(fields: [subjectId], references: [id])
+  
+  term            String   // term1, term2, final
+  academicYear    String
+  
+  // Scores
+  writtenWork     Float?
+  performance     Float?
+  behavior        Float?
+  overallGrade    String?
+  
+  remarks         String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([studentId, subjectId, term, academicYear])
+}
+
+// ============================================
+// COMMUNICATION
+// ============================================
+
+model Chat {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  parentId        Int
+  parent          Parent   @relation("ParentChats", fields: [parentId], references: [id])
+  teacherId       Int
+  teacher         Teacher  @relation("TeacherChats", fields: [teacherId], references: [id])
+  
+  subject         String
+  status          String   @default("active") // active, closed
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  messages        ChatMessage[]
+
+  @@unique([parentId, teacherId, subject])
+}
+
+model ChatMessage {
+  id              Int      @id @default(autoincrement())
+  chatId          Int
+  chat            Chat     @relation(fields: [chatId], references: [id])
+  senderId        Int
+  sender          User     @relation("SentMessages", fields: [senderId], references: [id])
+  
+  message         String
+  attachments     Json?    // Array of file URLs
+  
+  isRead          Boolean  @default(false)
+  readAt          DateTime?
+  
+  createdAt       DateTime @default(now())
+}
+
+// ============================================
+// EVENTS & NOTIFICATIONS
+// ============================================
+
+model Event {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  academicYearId  Int
+  academicYear    AcademicYear @relation(fields: [academicYearId], references: [id])
+  
+  title           String
+  description     String?
+  type            String   // holiday, event, exam, meeting
+  startDate       DateTime
+  endDate         DateTime
+  
+  // Visibility
+  visibleTo       String[] // ["all", "teachers", "parents", "students"]
+  
+  createdById     Int
+  createdBy       User     @relation(fields: [createdById], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Notification {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  userId          Int
+  user            User     @relation(fields: [userId], references: [id])
+  
+  title           String
+  message         String
+  type            String   // info, warning, alert
+  category        String   // attendance, homework, fee, event, general
+  
+  isRead          Boolean  @default(false)
+  readAt          DateTime?
+  
+  metadata        Json?    // Additional data
+  
+  createdAt       DateTime @default(now())
+}
+
+// ============================================
+// FEE MANAGEMENT
+// ============================================
+
+model FeeStructure {
+  id              Int      @id @default(autoincrement())
+  schoolId        Int
+  school          School   @relation(fields: [schoolId], references: [id])
+  academicYearId  Int
+  academicYear    AcademicYear @relation(fields: [academicYearId], references: [id])
+  
+  name            String   // "Tuition Fee", "Transport Fee"
+  amount          Float
+  frequency       String   // monthly, quarterly, yearly
+  dueDate         Int      // Day of month/quarter
+  
+  isOptional      Boolean  @default(false)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  payments        FeePayment[]
+}
+
+model FeePayment {
+  id              Int      @id @default(autoincrement())
+  studentId       Int
+  student         Student  @relation(fields: [studentId], references: [id])
+  feeStructureId  Int
+  feeStructure    FeeStructure @relation(fields: [feeStructureId], references: [id])
+  
+  amount          Float
+  paymentDate     DateTime
+  paymentMethod   String   // cash, online, cheque
+  transactionId   String?
+  
+  status          String   @default("completed") // pending, completed, failed
+  
+  createdAt       DateTime @default(now())
+}
+
+// ============================================
+// VENDOR SERVICES
+// ============================================
+
+model VendorService {
+  id              Int      @id @default(autoincrement())
+  vendorId        Int
+  vendor          Vendor   @relation(fields: [vendorId], references: [id])
+  
+  serviceName     String
+  description     String?
+  rate            Float?
+  unit            String?  // per month, per item, etc.
+  
+  isActive        Boolean  @default(true)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model VendorInvoice {
+  id              Int      @id @default(autoincrement())
+  vendorId        Int
+  vendor          Vendor   @relation(fields: [vendorId], references: [id])
+  
+  invoiceNumber   String   @unique
+  amount          Float
+  dueDate         DateTime
+  paidDate        DateTime?
+  
+  status          String   @default("pending") // pending, paid, overdue
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// ============================================
+// AUDIT & LOGGING
+// ============================================
+
+model AuditLog {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  user            User     @relation(fields: [userId], references: [id])
+  
+  action          String   // create, update, delete, view
+  entity          String   // student, teacher, attendance, etc.
+  entityId        Int?
+  
+  oldValues       Json?
+  newValues       Json?
+  
+  ipAddress       String?
+  userAgent       String?
+  
+  createdAt       DateTime @default(now())
+}

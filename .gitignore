@@ -1,0 +1,32 @@
+node_modules/
+prisma/dev.db
+.env
+dist/
+
+# Large media files
+reference/Reference\ video.mp4
+reference/*.mp4
+*.mp4
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Expo
+.expo/
+expo-env.d.ts
+
+# Secret keys and tokens
+*.pem
+*.key

@@ -1,0 +1,1015 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Smart School Management System API",
+    "description": "Comprehensive API documentation for the Smart School Management System covering all 12 sprints with 112+ features",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Smart School API Support",
+      "email": "support@smartschool.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000/api",
+      "description": "Development server"
+    },
+    {
+      "url": "https://api.smartschool.com/api",
+      "description": "Production server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "email": {"type": "string", "format": "email"},
+          "name": {"type": "string"},
+          "phone": {"type": "string"},
+          "role": {"$ref": "#/components/schemas/Role"},
+          "isActive": {"type": "boolean"},
+          "createdAt": {"type": "string", "format": "date-time"}
+        }
+      },
+      "Role": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "name": {"type": "string", "enum": ["ADMIN", "TEACHER", "STUDENT", "PARENT", "STAFF"]},
+          "description": {"type": "string"}
+        }
+      },
+      "Student": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "userId": {"type": "integer"},
+          "user": {"$ref": "#/components/schemas/User"},
+          "classId": {"type": "integer"},
+          "class": {"$ref": "#/components/schemas/Class"},
+          "rollNumber": {"type": "string"},
+          "admissionDate": {"type": "string", "format": "date"}
+        }
+      },
+      "Class": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "name": {"type": "string"},
+          "section": {"type": "string"},
+          "schoolId": {"type": "integer"},
+          "totalStudents": {"type": "integer"}
+        }
+      },
+      "ApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {"type": "boolean"},
+          "data": {"type": "object"},
+          "message": {"type": "string"},
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "page": {"type": "integer"},
+              "limit": {"type": "integer"},
+              "total": {"type": "integer"},
+              "totalPages": {"type": "integer"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "User login",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {"type": "string"},
+                  "password": {"type": "string"}
+                },
+                "required": ["username", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "token": {"type": "string"},
+                        "user": {"$ref": "#/components/schemas/User"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials"
+          }
+        }
+      }
+    },
+    "/dashboard/stats": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "Get dashboard statistics",
+        "responses": {
+          "200": {
+            "description": "Dashboard stats retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "totalStudents": {"type": "integer"},
+                        "totalStaff": {"type": "integer"},
+                        "totalClasses": {"type": "integer"},
+                        "upcomingEvents": {"type": "integer"},
+                        "pendingApplications": {"type": "integer"},
+                        "todayAttendance": {"type": "integer"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/students": {
+      "get": {
+        "tags": ["Students"],
+        "summary": "Get all students",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {"type": "integer", "default": 1}
+          },
+          {
+            "name": "limit",
+            "in": "query", 
+            "schema": {"type": "integer", "default": 20}
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "classId",
+            "in": "query",
+            "schema": {"type": "integer"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Students retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {"$ref": "#/components/schemas/ApiResponse"},
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {"$ref": "#/components/schemas/Student"}
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Students"],
+        "summary": "Create new student",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firstName": {"type": "string"},
+                  "lastName": {"type": "string"},
+                  "email": {"type": "string", "format": "email"},
+                  "phone": {"type": "string"},
+                  "classId": {"type": "integer"},
+                  "dateOfBirth": {"type": "string", "format": "date"},
+                  "address": {"type": "string"}
+                },
+                "required": ["firstName", "lastName", "email", "classId"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Student created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {"$ref": "#/components/schemas/ApiResponse"},
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {"$ref": "#/components/schemas/Student"}
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/students/{id}": {
+      "get": {
+        "tags": ["Students"],
+        "summary": "Get student by ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Student retrieved successfully"
+          },
+          "404": {
+            "description": "Student not found"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Students"],
+        "summary": "Update student",
+        "parameters": [
+          {
+            "name": "id", 
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firstName": {"type": "string"},
+                  "lastName": {"type": "string"},
+                  "email": {"type": "string"},
+                  "phone": {"type": "string"},
+                  "classId": {"type": "integer"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Student updated successfully"
+          }
+        }
+      }
+    },
+    "/staff": {
+      "get": {
+        "tags": ["Staff"],
+        "summary": "Get all staff members",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {"type": "integer", "default": 1}
+          },
+          {
+            "name": "limit", 
+            "in": "query",
+            "schema": {"type": "integer", "default": 20}
+          },
+          {
+            "name": "search",
+            "in": "query", 
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "department",
+            "in": "query",
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Staff members retrieved successfully"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Staff"],
+        "summary": "Create new staff member",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firstName": {"type": "string"},
+                  "lastName": {"type": "string"},
+                  "email": {"type": "string", "format": "email"},
+                  "phone": {"type": "string"},
+                  "employeeId": {"type": "string"},
+                  "designation": {"type": "string"},
+                  "department": {"type": "string"},
+                  "dateOfJoining": {"type": "string", "format": "date"}
+                },
+                "required": ["firstName", "lastName", "email", "employeeId", "designation"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Staff member created successfully"
+          }
+        }
+      }
+    },
+    "/attendance": {
+      "get": {
+        "tags": ["Attendance"],
+        "summary": "Get attendance records",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {"type": "string", "format": "date"}
+          },
+          {
+            "name": "classId",
+            "in": "query",
+            "schema": {"type": "integer"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attendance records retrieved successfully"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Attendance"],
+        "summary": "Mark attendance",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "classId": {"type": "integer"},
+                  "date": {"type": "string", "format": "date"},
+                  "attendanceRecords": {
+                    "type": "array",
+                    "items": {
+                      "type": "object", 
+                      "properties": {
+                        "studentId": {"type": "integer"},
+                        "status": {"type": "string", "enum": ["present", "absent", "late"]}
+                      }
+                    }
+                  }
+                },
+                "required": ["classId", "date", "attendanceRecords"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Attendance marked successfully"
+          }
+        }
+      }
+    },
+    "/fees": {
+      "get": {
+        "tags": ["Fees"],
+        "summary": "Get fee structures",
+        "responses": {
+          "200": {
+            "description": "Fee structures retrieved successfully"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Fees"],
+        "summary": "Create fee structure",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "categoryId": {"type": "integer"},
+                  "amount": {"type": "number"},
+                  "dueDate": {"type": "string", "format": "date"},
+                  "classId": {"type": "integer"},
+                  "academicYear": {"type": "string"}
+                },
+                "required": ["categoryId", "amount", "dueDate", "classId", "academicYear"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Fee structure created successfully"
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "Get user notifications",
+        "parameters": [
+          {
+            "name": "isRead",
+            "in": "query",
+            "schema": {"type": "boolean"}
+          },
+          {
+            "name": "type",
+            "in": "query", 
+            "schema": {"type": "string", "enum": ["info", "warning", "error", "success"]}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notifications retrieved successfully"
+          }
+        }
+      }
+    },
+    "/notifications/send": {
+      "post": {
+        "tags": ["Notifications"],
+        "summary": "Send notification",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {"type": "string"},
+                  "message": {"type": "string"},
+                  "type": {"type": "string", "enum": ["info", "warning", "error", "success"]},
+                  "channels": {
+                    "type": "array",
+                    "items": {"type": "string", "enum": ["in-app", "email", "sms"]}
+                  },
+                  "recipientType": {"type": "string", "enum": ["all", "role", "class", "individual"]},
+                  "roleId": {"type": "integer"},
+                  "classId": {"type": "integer"},
+                  "userIds": {
+                    "type": "array",
+                    "items": {"type": "integer"}
+                  }
+                },
+                "required": ["message", "channels", "recipientType"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Notification sent successfully"
+          }
+        }
+      }
+    },
+    "/media": {
+      "get": {
+        "tags": ["Media"],
+        "summary": "Get media files",
+        "parameters": [
+          {
+            "name": "folderId",
+            "in": "query",
+            "schema": {"type": "integer"}
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {"type": "string", "enum": ["image", "video", "document"]}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Media files retrieved successfully"
+          }
+        }
+      }
+    },
+    "/media/upload": {
+      "post": {
+        "tags": ["Media"],
+        "summary": "Upload media file",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "title": {"type": "string"},
+                  "description": {"type": "string"},
+                  "folderId": {"type": "integer"}
+                },
+                "required": ["file"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "File uploaded successfully"
+          }
+        }
+      }
+    },
+    "/events": {
+      "get": {
+        "tags": ["Events"],
+        "summary": "Get events",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {"type": "string", "enum": ["academic", "extracurricular", "holiday", "meeting"]}
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": {"type": "string", "format": "date"}
+          },
+          {
+            "name": "endDate", 
+            "in": "query",
+            "schema": {"type": "string", "format": "date"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Events retrieved successfully"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Events"],
+        "summary": "Create event",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {"type": "string"},
+                  "description": {"type": "string"},
+                  "startDate": {"type": "string", "format": "date-time"},
+                  "endDate": {"type": "string", "format": "date-time"},
+                  "location": {"type": "string"},
+                  "type": {"type": "string", "enum": ["academic", "extracurricular", "holiday", "meeting"]},
+                  "classId": {"type": "integer"}
+                },
+                "required": ["title", "startDate"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Event created successfully"
+          }
+        }
+      }
+    },
+    "/homework": {
+      "get": {
+        "tags": ["Homework"],
+        "summary": "Get homework assignments",
+        "parameters": [
+          {
+            "name": "classId",
+            "in": "query",
+            "schema": {"type": "integer"}
+          },
+          {
+            "name": "dueDate",
+            "in": "query",
+            "schema": {"type": "string", "format": "date"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Homework assignments retrieved successfully"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Homework"], 
+        "summary": "Create homework assignment",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {"type": "string"},
+                  "description": {"type": "string"},
+                  "classId": {"type": "integer"},
+                  "subjectId": {"type": "integer"},
+                  "dueDate": {"type": "string", "format": "date-time"},
+                  "attachments": {
+                    "type": "array",
+                    "items": {"type": "string"}
+                  }
+                },
+                "required": ["title", "description", "classId", "dueDate"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Homework assignment created successfully"
+          }
+        }
+      }
+    },
+    "/timetable": {
+      "get": {
+        "tags": ["Timetable"],
+        "summary": "Get timetable",
+        "parameters": [
+          {
+            "name": "classId",
+            "in": "query",
+            "schema": {"type": "integer"}
+          },
+          {
+            "name": "teacherId",
+            "in": "query", 
+            "schema": {"type": "integer"}
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "schema": {"type": "integer", "minimum": 1, "maximum": 7}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Timetable retrieved successfully"
+          }
+        }
+      }
+    },
+    "/exams": {
+      "get": {
+        "tags": ["Exams"],
+        "summary": "Get exams",
+        "parameters": [
+          {
+            "name": "classId",
+            "in": "query",
+            "schema": {"type": "integer"}
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {"type": "string", "enum": ["term", "unit-test", "final"]}
+          },
+          {
+            "name": "academicYear",
+            "in": "query",
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exams retrieved successfully"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Exams"],
+        "summary": "Create exam",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {"type": "string"},
+                  "description": {"type": "string"},
+                  "date": {"type": "string", "format": "date"},
+                  "classId": {"type": "integer"},
+                  "subjects": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "subjectId": {"type": "integer"},
+                        "maxMarks": {"type": "integer"},
+                        "date": {"type": "string", "format": "date"},
+                        "startTime": {"type": "string"},
+                        "endTime": {"type": "string"}
+                      }
+                    }
+                  },
+                  "totalMarks": {"type": "integer"},
+                  "passingMarks": {"type": "integer"}
+                },
+                "required": ["name", "date", "classId", "subjects"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Exam created successfully"
+          }
+        }
+      }
+    },
+    "/library/books": {
+      "get": {
+        "tags": ["Library"],
+        "summary": "Get library books",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {"type": "string"}
+          },
+          {
+            "name": "available",
+            "in": "query",
+            "schema": {"type": "boolean"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Books retrieved successfully"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Library"],
+        "summary": "Add new book",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isbn": {"type": "string"},
+                  "title": {"type": "string"},
+                  "author": {"type": "string"},
+                  "publisher": {"type": "string"},
+                  "category": {"type": "string"},
+                  "totalCopies": {"type": "integer"},
+                  "location": {"type": "string"},
+                  "price": {"type": "number"}
+                },
+                "required": ["title", "author"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Book added successfully"
+          }
+        }
+      }
+    },
+    "/library/books/{id}/borrow": {
+      "post": {
+        "tags": ["Library"],
+        "summary": "Borrow book",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dueDate": {"type": "string", "format": "date"},
+                  "borrowerId": {"type": "integer"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Book borrowed successfully"
+          }
+        }
+      }
+    },
+    "/transport/routes": {
+      "get": {
+        "tags": ["Transport"],
+        "summary": "Get transport routes",
+        "responses": {
+          "200": {
+            "description": "Transport routes retrieved successfully"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Transport"],
+        "summary": "Create transport route",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {"type": "string"},
+                  "startLocation": {"type": "string"},
+                  "endLocation": {"type": "string"},
+                  "fee": {"type": "number"},
+                  "stops": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "stopName": {"type": "string"},
+                        "landmark": {"type": "string"},
+                        "estimatedTime": {"type": "string"}
+                      }
+                    }
+                  }
+                },
+                "required": ["name", "startLocation", "endLocation"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Route created successfully"
+          }
+        }
+      }
+    },
+    "/analytics/dashboard": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Get comprehensive dashboard analytics",
+        "responses": {
+          "200": {
+            "description": "Analytics data retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "overview": {
+                          "type": "object",
+                          "properties": {
+                            "totalStudents": {"type": "integer"},
+                            "totalStaff": {"type": "integer"},
+                            "totalClasses": {"type": "integer"},
+                            "upcomingEvents": {"type": "integer"}
+                          }
+                        },
+                        "pending": {
+                          "type": "object", 
+                          "properties": {
+                            "applications": {"type": "integer"},
+                            "fees": {"type": "integer"}
+                          }
+                        },
+                        "today": {
+                          "type": "object",
+                          "properties": {
+                            "attendanceSessions": {"type": "integer"},
+                            "date": {"type": "string", "format": "date"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {"name": "Authentication", "description": "User authentication and authorization"},
+    {"name": "Dashboard", "description": "Dashboard statistics and overview"},
+    {"name": "Students", "description": "Student management operations"},
+    {"name": "Staff", "description": "Staff management operations"},
+    {"name": "Attendance", "description": "Attendance tracking and management"},
+    {"name": "Fees", "description": "Fee structure and payment management"},
+    {"name": "Notifications", "description": "Notification system operations"},
+    {"name": "Media", "description": "Media file management and sharing"},
+    {"name": "Events", "description": "Event and calendar management"},
+    {"name": "Homework", "description": "Homework assignment management"},
+    {"name": "Timetable", "description": "Timetable and schedule management"},
+    {"name": "Exams", "description": "Examination and result management"},
+    {"name": "Library", "description": "Library and book management"},
+    {"name": "Transport", "description": "Transportation and route management"},
+    {"name": "Analytics", "description": "Analytics and reporting"}
+  ]
+}

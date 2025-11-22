@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Smart School",
+    "slug": "smart-school-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.smartschool.mobile"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.smartschool.mobile"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "scheme": "smartschool",
+    "plugins": [
+      "expo-router"
+    ]
+  }
+}

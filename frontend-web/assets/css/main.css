@@ -1,0 +1,387 @@
+@import 'tailwind.css';
+
+/* Base styles */
+@layer base {
+  body {
+    @apply font-sans antialiased bg-secondary-50 dark:bg-secondary-900 text-secondary-900 dark:text-secondary-100;
+  }
+
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Focus styles */
+  *:focus {
+    @apply outline-none;
+  }
+
+  /* Selection styles */
+  ::selection {
+    @apply bg-primary-500 text-white;
+  }
+
+  /* Headings */
+  h1 {
+    @apply text-4xl font-bold;
+  }
+  
+  h2 {
+    @apply text-3xl font-semibold;
+  }
+  
+  h3 {
+    @apply text-2xl font-semibold;
+  }
+  
+  h4 {
+    @apply text-xl font-semibold;
+  }
+  
+  h5 {
+    @apply text-lg font-semibold;
+  }
+  
+  h6 {
+    @apply text-base font-semibold;
+  }
+}
+
+/* Form styles */
+@layer components {
+  /* Form inputs base styles */
+  .form-input,
+  .form-textarea,
+  .form-select {
+    @apply block w-full rounded-xl border-0 shadow-sm ring-1 ring-inset ring-secondary-300 
+           placeholder:text-secondary-400 
+           focus:ring-2 focus:ring-inset focus:ring-primary-600
+           dark:bg-secondary-800 dark:ring-secondary-700 dark:text-white
+           dark:placeholder:text-secondary-500 dark:focus:ring-primary-500;
+  }
+
+  /* Form checkbox and radio styles */
+  .form-checkbox,
+  .form-radio {
+    @apply h-4 w-4 text-primary-600 border-secondary-300 rounded 
+           focus:ring-primary-500 focus:ring-2
+           dark:border-secondary-600 dark:bg-secondary-800;
+  }
+
+  /* Card component */
+  .card {
+    @apply bg-white dark:bg-secondary-800 rounded-2xl shadow-soft border border-secondary-100 dark:border-secondary-700 overflow-hidden;
+  }
+
+  .card-header {
+    @apply px-6 py-4 border-b border-secondary-200 dark:border-secondary-700;
+  }
+
+  .card-body {
+    @apply p-6;
+  }
+
+  /* Button base */
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2.5 border border-transparent rounded-xl font-medium text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500 active:bg-primary-800;
+  }
+
+  .btn-secondary {
+    @apply btn bg-secondary-100 text-secondary-900 hover:bg-secondary-200 focus:ring-secondary-500 dark:bg-secondary-800 dark:text-white dark:hover:bg-secondary-700;
+  }
+
+  .btn-danger {
+    @apply btn bg-danger-600 text-white hover:bg-danger-700 focus:ring-danger-500 active:bg-danger-800;
+  }
+
+  .btn-success {
+    @apply btn bg-success-600 text-white hover:bg-success-700 focus:ring-success-500 active:bg-success-800;
+  }
+
+  .btn-ghost {
+    @apply btn shadow-none text-secondary-700 hover:bg-secondary-100 dark:text-secondary-300 dark:hover:bg-secondary-800;
+  }
+
+  .btn-outline {
+    @apply btn border-secondary-300 text-secondary-700 bg-white hover:bg-secondary-50 dark:bg-secondary-800 dark:text-secondary-300 dark:border-secondary-600 dark:hover:bg-secondary-700;
+  }
+
+  /* Button sizes */
+  .btn-xs {
+    @apply px-2.5 py-1.5 text-xs;
+  }
+
+  .btn-sm {
+    @apply px-3 py-2 text-sm;
+  }
+
+  .btn-lg {
+    @apply px-6 py-3 text-base;
+  }
+
+  .btn-xl {
+    @apply px-8 py-4 text-lg;
+  }
+
+  /* Input styles */
+  .input {
+    @apply block w-full rounded-xl border-0 px-4 py-2.5 text-sm shadow-sm ring-1 ring-inset ring-secondary-300 placeholder:text-secondary-400 focus:ring-2 focus:ring-inset focus:ring-primary-600 dark:bg-secondary-800 dark:ring-secondary-700 dark:text-white dark:placeholder:text-secondary-500 dark:focus:ring-primary-500;
+  }
+
+  /* Label styles */
+  .label {
+    @apply block text-sm font-medium text-secondary-700 dark:text-secondary-300 mb-2;
+  }
+
+  .label.required::after {
+    content: ' *';
+    @apply text-danger-500;
+  }
+
+  /* Badge styles */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium transition-colors;
+  }
+
+  .badge-primary {
+    @apply bg-primary-100 text-primary-800 dark:bg-primary-800 dark:text-primary-100;
+  }
+
+  .badge-secondary {
+    @apply bg-secondary-100 text-secondary-800 dark:bg-secondary-800 dark:text-secondary-100;
+  }
+
+  .badge-success {
+    @apply bg-success-100 text-success-800 dark:bg-success-800 dark:text-success-100;
+  }
+
+  .badge-warning {
+    @apply bg-warning-100 text-warning-800 dark:bg-warning-800 dark:text-warning-100;
+  }
+
+  .badge-danger {
+    @apply bg-danger-100 text-danger-800 dark:bg-danger-800 dark:text-danger-100;
+  }
+
+  /* Table styles */
+  .table {
+    @apply min-w-full divide-y divide-secondary-200 dark:divide-secondary-700;
+  }
+
+  .table thead {
+    @apply bg-secondary-50 dark:bg-secondary-800;
+  }
+
+  .table th {
+    @apply px-6 py-3 text-left text-xs font-medium text-secondary-500 dark:text-secondary-400 uppercase tracking-wider;
+  }
+
+  .table tbody {
+    @apply bg-white dark:bg-secondary-900 divide-y divide-secondary-200 dark:divide-secondary-700;
+  }
+
+  .table td {
+    @apply px-6 py-4 whitespace-nowrap text-sm text-secondary-900 dark:text-white;
+  }
+
+  .table tr:hover {
+    @apply bg-secondary-50 dark:bg-secondary-800;
+  }
+}
+
+/* Custom utilities */
+@layer utilities {
+  /* Text gradient */
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary-500 to-primary-600;
+  }
+
+  /* Background patterns */
+  .bg-grid-pattern {
+    background-image: 
+      linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+
+  /* Glass morphism effect */
+  .glass-morphism {
+    @apply backdrop-blur-xl bg-white/80 dark:bg-secondary-800/80;
+  }
+
+  /* Card hover effects */
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-soft-lg hover:-translate-y-1;
+  }
+
+  /* Loading skeleton */
+  .skeleton {
+    @apply animate-pulse bg-secondary-200 dark:bg-secondary-700 rounded;
+  }
+
+  /* Divider */
+  .divider {
+    @apply border-t border-secondary-200 dark:border-secondary-700;
+  }
+
+  /* Form group */
+  .form-group {
+    @apply mb-6;
+  }
+
+  .form-row {
+    @apply grid grid-cols-1 md:grid-cols-2 gap-6;
+  }
+}
+
+/* Loading spinner */
+.spinner {
+  @apply animate-spin h-5 w-5 text-primary-600;
+}
+
+/* Animations */
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes slide-up-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-down-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animation classes */
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-slide-up {
+  animation: slide-up-fade 0.5s ease-out;
+}
+
+.animate-slide-down {
+  animation: slide-down-fade 0.5s ease-out;
+}
+
+/* Toast notifications */
+.toast-enter-active {
+  animation: slide-in 0.3s ease-out;
+}
+
+.toast-leave-active {
+  animation: slide-out 0.3s ease-in;
+}
+
+/* Modal animations */
+.modal-enter-active {
+  animation: fade-in 0.2s ease-out;
+}
+
+.modal-leave-active {
+  animation: fade-out 0.15s ease-in;
+}
+
+/* Transitions */
+.transition-base {
+  @apply transition-all duration-200 ease-in-out;
+}
+
+.transition-slow {
+  @apply transition-all duration-500 ease-in-out;
+}
+
+/* Z-index scale */
+.z-dropdown {
+  z-index: 1000;
+}
+
+.z-modal {
+  z-index: 1050;
+}
+
+.z-popover {
+  z-index: 1100;
+}
+
+.z-tooltip {
+  z-index: 1150;
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  body {
+    @apply bg-white text-black;
+  }
+}
+
+/* Dark mode overrides */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+}

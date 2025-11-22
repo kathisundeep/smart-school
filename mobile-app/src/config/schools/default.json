@@ -1,0 +1,186 @@
+{
+  "branding": {
+    "schoolName": "Smart School",
+    "logo": "https://example.com/logos/default-school-logo.png",
+    "primaryColor": "#1e40af",
+    "secondaryColor": "#dc2626",
+    "accentColor": "#10b981",
+    "backgroundColor": "#f8fafc",
+    "textColor": "#1f2937",
+    "cardColor": "#ffffff"
+  },
+  "labels": {
+    "en": {
+      "attendance": "Attendance",
+      "assignments": "Assignments", 
+      "homework": "Homework",
+      "timetable": "Timetable",
+      "fees": "Fees",
+      "transport": "Transport",
+      "notifications": "Notifications",
+      "profile": "Profile",
+      "settings": "Settings",
+      "dashboard": "Dashboard",
+      "exams": "Exams",
+      "results": "Results",
+      "library": "Library",
+      "events": "Events",
+      "leave_request": "Leave Request",
+      "circular": "Circulars",
+      "announcements": "Announcements",
+      "digital_content": "Digital Content",
+      "support": "Support",
+      "calendar": "Calendar",
+      "online_classes": "Online Classes"
+    },
+    "hi": {
+      "attendance": "उपस्थिति",
+      "assignments": "असाइनमेंट",
+      "homework": "गृहकार्य",
+      "timetable": "समयसारिणी",
+      "fees": "फीस",
+      "transport": "परिवहन",
+      "notifications": "सूचनाएं",
+      "profile": "प्रोफाइल",
+      "settings": "सेटिंग्स",
+      "dashboard": "डैशबोर्ड"
+    },
+    "te": {
+      "attendance": "హాజరు",
+      "assignments": "పనులు",
+      "homework": "ఇంటి పని",
+      "timetable": "సమయ పట్టిక",
+      "fees": "ఫీజులు",
+      "transport": "రవాణా",
+      "notifications": "నోటిఫికేషన్లు",
+      "profile": "ప్రొఫైల్",
+      "settings": "సెట్టింగులు",
+      "dashboard": "డాష్‌బోర్డ్"
+    }
+  },
+  "modules": {
+    "enabled": [
+      "attendance", 
+      "assignments", 
+      "homework", 
+      "timetable", 
+      "fees", 
+      "transport", 
+      "notifications", 
+      "profile", 
+      "settings", 
+      "exams", 
+      "results", 
+      "library", 
+      "events",
+      "leave_request",
+      "circular",
+      "digital_content",
+      "support",
+      "calendar",
+      "online_classes"
+    ],
+    "rolePermissions": {
+      "student": [
+        "attendance.view",
+        "assignments.view", 
+        "homework.view",
+        "homework.submit",
+        "timetable.view",
+        "exams.view",
+        "results.view",
+        "library.view",
+        "events.view",
+        "leave_request.create",
+        "circular.view",
+        "digital_content.view",
+        "profile.view",
+        "profile.edit"
+      ],
+      "parent": [
+        "attendance.view",
+        "assignments.view",
+        "homework.view", 
+        "fees.view",
+        "fees.pay",
+        "transport.view",
+        "transport.request_change",
+        "events.view",
+        "leave_request.create",
+        "circular.view",
+        "results.view",
+        "profile.view",
+        "notifications.view"
+      ],
+      "teacher": [
+        "attendance.mark",
+        "attendance.view",
+        "assignments.create",
+        "assignments.edit",
+        "homework.create",
+        "homework.grade",
+        "exams.create",
+        "exams.grade",
+        "leave_request.create",
+        "circular.view",
+        "timetable.view",
+        "notifications.send"
+      ],
+      "management": [
+        "attendance.manage",
+        "assignments.manage",
+        "fees.manage",
+        "transport.manage",
+        "events.create",
+        "events.edit",
+        "circular.create",
+        "announcements.create",
+        "timetable.create",
+        "timetable.edit",
+        "leave_request.approve",
+        "exams.schedule",
+        "results.publish"
+      ],
+      "admin": [
+        "*.manage",
+        "users.create",
+        "users.edit",
+        "settings.edit",
+        "reports.view"
+      ],
+      "super_admin": [
+        "*.*",
+        "schools.create",
+        "schools.manage",
+        "system.configure"
+      ]
+    },
+    "moduleOrder": {
+      "student": [
+        "dashboard", "attendance", "homework", "timetable", 
+        "exams", "results", "library", "events", "profile"
+      ],
+      "parent": [
+        "dashboard", "attendance", "fees", "homework", 
+        "transport", "events", "notifications", "profile"
+      ],
+      "teacher": [
+        "dashboard", "attendance", "assignments", "homework", 
+        "exams", "timetable", "leave_request", "profile"
+      ],
+      "management": [
+        "dashboard", "attendance", "fees", "transport", 
+        "events", "circular", "timetable", "exams", "settings"
+      ]
+    }
+  },
+  "theme": {
+    "dark": {
+      "backgroundColor": "#111827",
+      "cardColor": "#1f2937",
+      "textColor": "#f9fafb",
+      "primaryColor": "#3b82f6",
+      "secondaryColor": "#ef4444"
+    }
+  }
+}

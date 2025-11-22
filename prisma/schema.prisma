@@ -1,0 +1,1333 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // for demo, later use "postgresql" or "mysql"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id                Int      @id @default(autoincrement())
+  email             String   @unique
+  username          String?  @unique
+  password          String
+  name              String
+  phone             String?
+  preferredLanguage String?  @default("en")
+  theme             String?  @default("light")
+  role              Role     @relation(fields: [roleId], references: [id])
+  roleId            Int
+  profilePicture    String?
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @default(now()) @updatedAt
+
+  notifications      Notification[]
+  studentProfile     StudentProfile?
+  teacherProfile     TeacherProfile?
+  staffProfile       StaffProfile?
+  createdEnquiries   Enquiry[]              @relation("CreatedEnquiries")
+  assignedEnquiries  Enquiry[]              @relation("AssignedEnquiries")
+  applications       Application[]          @relation("ApplicationsCreated")
+  applicationNotes   ApplicationNote[]
+  attendanceSessions AttendanceSession[]
+  feePayments        FeePayment[]
+  parentMappings     ParentStudentMapping[] @relation("ParentMappings")
+  notificationLogs   NotificationLog[]
+  mediaFiles         MediaFile[]
+  mediaFolders       MediaFolder[]
+  albums             Album[]
+  expenses           Expense[]
+  expensesApproved   Expense[]              @relation("ExpenseApprover")
+
+  // Sprint 4+ relations
+  events                Event[]
+  eventRSVPs            EventRSVP[]
+  homeworkCreated       Homework[]
+  examResults           ExamResult[]             @relation("GradedBy")
+  expenseHistory        ExpenseApprovalHistory[]
+  notificationLogsSent  NotificationLog[]        @relation("NotificationsSent")
+  mediaSharesCreated    MediaShare[]             @relation("CreatedShares")
+  examsCreated          Exam[]
+  notificationTemplates NotificationTemplate[]
+  timetableSlots        TimetableSlot[]          @relation("TimetableTeacher")
+  homeworkGraded        HomeworkSubmission[]     @relation("HomeworkGrader")
+  booksBorrowed         BookBorrow[]             @relation("BookBorrower")
+  booksIssued           BookBorrow[]             @relation("BookIssuer")
+  booksReturned         BookBorrow[]             @relation("BookReturner")
+  hostelWarden          HostelBlock[]            @relation("HostelWarden")
+  assetAssignments      AssetAssignment[]        @relation("AssetAssignee")
+  maintenancePerformed  AssetMaintenance[]       @relation("MaintenancePerformer")
+  certificatesIssued    Certificate[]            @relation("CertificateIssuer")
+  alumni                Alumni?
+  jobPostings           JobPosting[]             @relation("JobPoster")
+  jobApplications       JobApplication[]         @relation("JobApplicant")
+  systemLogs            SystemLog[]              @relation("SystemLogger")
+}
+
+model Role {
+  id          Int              @id @default(autoincrement())
+  name        String           @unique
+  description String?
+  permissions RolePermission[]
+  users       User[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model School {
+  id        Int      @id @default(autoincrement())
+  name      String
+  address   String?
+  city      String?
+  state     String?
+  country   String?
+  pincode   String?
+  phone     String?
+  email     String?
+  website   String?
+  logoUrl   String?
+  theme     String?  @default("light")
+  language  String?  @default("en")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  classes       Class[]
+  notices       NoticeBoard[]
+  branding      Branding?
+  enquiries     Enquiry[]
+  applications  Application[]
+  branches      Branch[]
+  feeCategories FeeCategory[]
+  events        Event[]
+}
+
+model Class {
+  id       Int     @id @default(autoincrement())
+  name     String
+  section  String?
+  schoolId Int
+  school   School  @relation(fields: [schoolId], references: [id])
+
+  students           StudentProfile[]
+  teachers           TeacherProfile[]
+  homeworks          Homework[]
+  exams              Exam[]
+  feeStructures      FeeStructure[]
+  attendanceSessions AttendanceSession[]
+  events             Event[]
+  timetableSlots     TimetableSlot[]
+
+  @@unique([name, section, schoolId])
+}
+
+model StudentProfile {
+  id      Int   @id @default(autoincrement())
+  userId  Int   @unique
+  user    User  @relation(fields: [userId], references: [id])
+  classId Int
+  class   Class @relation(fields: [classId], references: [id])
+
+  attendance           Attendance[]
+  results              ExamResult[]
+  fees                 FeeTransaction[]
+  attendanceRecords    AttendanceRecord[]
+  studentDiscounts     StudentDiscount[]
+  feePayments          FeePayment[]
+  feeReminders         FeeReminder[]
+  parentMappings       ParentStudentMapping[]
+  homeworkSubmissions  HomeworkSubmission[]
+  transportAssignments TransportAssignment[]
+  hostelAllocations    HostelAllocation[]
+  healthRecords        HealthRecord[]
+  certificates         Certificate[]
+}
+
+model TeacherProfile {
+  id      Int    @id @default(autoincrement())
+  userId  Int    @unique
+  user    User   @relation(fields: [userId], references: [id])
+  classId Int?
+  class   Class? @relation(fields: [classId], references: [id])
+
+  timetableSlots TimetableSlot[]
+}
+
+model Homework {
+  id      Int      @id @default(autoincrement())
+  title   String
+  details String
+  dueDate DateTime
+  classId Int
+  class   Class    @relation(fields: [classId], references: [id])
+
+  submissions HomeworkSubmission[]
+  User        User?                @relation(fields: [userId], references: [id])
+  userId      Int?
+}
+
+model Attendance {
+  id        Int            @id @default(autoincrement())
+  date      DateTime
+  status    String
+  studentId Int
+  student   StudentProfile @relation(fields: [studentId], references: [id])
+}
+
+model Exam {
+  id      Int          @id @default(autoincrement())
+  name    String
+  date    DateTime
+  classId Int
+  class   Class        @relation(fields: [classId], references: [id])
+  results ExamResult[]
+
+  // Sprint 5 additions
+  type         String        @default("term") // term, unit-test, final, entrance
+  endDate      DateTime?
+  totalMarks   Int           @default(100)
+  passingMarks Int           @default(35)
+  academicYear String?
+  term         String? // first-term, second-term, final
+  createdById  Int?
+  createdBy    User?         @relation(fields: [createdById], references: [id])
+  subjects     ExamSubject[]
+}
+
+model ExamResult {
+  id         Int            @id @default(autoincrement())
+  score      Int
+  grade      String?
+  studentId  Int
+  examId     Int
+  student    StudentProfile @relation(fields: [studentId], references: [id])
+  exam       Exam           @relation(fields: [examId], references: [id])
+  subjectId  Int?
+  subject    Subject?       @relation(fields: [subjectId], references: [id])
+  gradedById Int?
+  gradedBy   User?          @relation("GradedBy", fields: [gradedById], references: [id])
+  gradedAt   DateTime?
+  remarks    String?
+  attendance String?        @default("present")
+
+  @@unique([examId, studentId, subjectId])
+}
+
+model FeeStructure {
+  id             Int                @id @default(autoincrement())
+  categoryId     Int
+  category       FeeCategory        @relation(fields: [categoryId], references: [id])
+  amount         Float
+  dueDate        DateTime
+  classId        Int
+  class          Class              @relation(fields: [classId], references: [id])
+  academicYear   String
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  payments       FeeTransaction[]
+  paymentDetails FeePaymentDetail[]
+}
+
+model FeeTransaction {
+  id             Int          @id @default(autoincrement())
+  feeStructureId Int
+  feeStructure   FeeStructure @relation(fields: [feeStructureId], references: [id])
+
+  amount    Float
+  date      DateTime       @default(now())
+  studentId Int
+  student   StudentProfile @relation(fields: [studentId], references: [id])
+}
+
+model NoticeBoard {
+  id       Int    @id @default(autoincrement())
+  title    String
+  content  String
+  schoolId Int
+  school   School @relation(fields: [schoolId], references: [id])
+}
+
+model Notification {
+  id           Int       @id @default(autoincrement())
+  title        String?
+  message      String
+  type         String    @default("info") // info, warning, error, success
+  channel      String    @default("in-app") // in-app, email, sms
+  isRead       Boolean   @default(false)
+  readAt       DateTime?
+  scheduledFor DateTime?
+  metadata     String?
+  userId       Int
+  user         User      @relation(fields: [userId], references: [id])
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+// Sprint 1: Admissions & Enquiries
+model Enquiry {
+  id             Int       @id @default(autoincrement())
+  enquiryNumber  String    @unique
+  studentName    String
+  parentName     String
+  email          String?
+  phone          String
+  alternatePhone String?
+  currentSchool  String?
+  grade          String
+  academicYear   String
+  source         String? // walk-in, online, referral, etc
+  status         String    @default("new") // new, contacted, interested, not-interested, converted
+  priority       String    @default("medium") // low, medium, high
+  notes          String?
+  followUpDate   DateTime?
+  schoolId       Int
+  school         School    @relation(fields: [schoolId], references: [id])
+  createdById    Int
+  createdBy      User      @relation("CreatedEnquiries", fields: [createdById], references: [id])
+  assignedToId   Int?
+  assignedTo     User?     @relation("AssignedEnquiries", fields: [assignedToId], references: [id])
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+
+  followUps   EnquiryFollowUp[]
+  application Application?
+}
+
+model EnquiryFollowUp {
+  id          Int      @id @default(autoincrement())
+  enquiryId   Int
+  enquiry     Enquiry  @relation(fields: [enquiryId], references: [id])
+  notes       String
+  nextAction  String?
+  contactDate DateTime
+  createdAt   DateTime @default(now())
+}
+
+model Application {
+  id                Int      @id @default(autoincrement())
+  applicationNumber String   @unique
+  enquiryId         Int?     @unique
+  enquiry           Enquiry? @relation(fields: [enquiryId], references: [id])
+
+  // Student Details
+  firstName   String
+  lastName    String
+  dateOfBirth DateTime
+  gender      String
+  bloodGroup  String?
+  nationality String?
+  religion    String?
+  caste       String?
+
+  // Parent Details
+  fatherName       String
+  fatherOccupation String?
+  fatherPhone      String
+  fatherEmail      String?
+  motherName       String
+  motherOccupation String?
+  motherPhone      String?
+  motherEmail      String?
+  guardianName     String?
+  guardianPhone    String?
+  guardianRelation String?
+
+  // Address
+  currentAddress   String
+  permanentAddress String?
+  city             String
+  state            String
+  pincode          String
+
+  // Academic Details
+  previousSchool   String?
+  previousGrade    String?
+  applyingForGrade String
+  academicYear     String
+  boardCurriculum  String?
+
+  // Documents
+  documents ApplicationDocument[]
+
+  // Status
+  status          String    @default("submitted") // submitted, under-review, approved, rejected, enrolled
+  reviewNotes     String?
+  approvedById    Int?
+  approvedDate    DateTime?
+  rejectionReason String?
+
+  schoolId    Int
+  school      School   @relation(fields: [schoolId], references: [id])
+  createdById Int
+  createdBy   User     @relation("ApplicationsCreated", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  applicationNotes ApplicationNote[]
+}
+
+model ApplicationDocument {
+  id            Int         @id @default(autoincrement())
+  applicationId Int
+  application   Application @relation(fields: [applicationId], references: [id])
+  documentType  String // birth-certificate, transfer-certificate, report-card, etc
+  documentUrl   String
+  uploadedAt    DateTime    @default(now())
+}
+
+model ApplicationNote {
+  id            Int         @id @default(autoincrement())
+  applicationId Int
+  application   Application @relation(fields: [applicationId], references: [id])
+  note          String
+  createdById   Int
+  createdBy     User        @relation(fields: [createdById], references: [id])
+  createdAt     DateTime    @default(now())
+}
+
+// Staff Management
+model StaffProfile {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id])
+  employeeId      String   @unique
+  designation     String
+  department      String?
+  dateOfJoining   DateTime
+  employmentType  String // full-time, part-time, contract
+  qualifications  String?
+  experience      String?
+  specializations String?
+
+  // Personal Details
+  dateOfBirth   DateTime?
+  gender        String?
+  bloodGroup    String?
+  maritalStatus String?
+  nationality   String?
+
+  // Contact Details
+  emergencyContact String?
+  emergencyPhone   String?
+  currentAddress   String?
+  permanentAddress String?
+
+  // Bank Details
+  bankName      String?
+  accountNumber String?
+  ifscCode      String?
+  panNumber     String?
+  aadharNumber  String?
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  attendances StaffAttendance[]
+  leaves      LeaveRequest[]
+}
+
+// Role-based Access Control
+model Permission {
+  id              Int              @id @default(autoincrement())
+  name            String           @unique
+  description     String?
+  module          String // admissions, academics, finance, etc
+  action          String // create, read, update, delete
+  resource        String // enquiry, application, student, etc
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  id           Int        @id @default(autoincrement())
+  roleId       Int
+  role         Role       @relation(fields: [roleId], references: [id])
+  permissionId Int
+  permission   Permission @relation(fields: [permissionId], references: [id])
+
+  @@unique([roleId, permissionId])
+}
+
+// Multi-branch Support
+model Branch {
+  id        Int      @id @default(autoincrement())
+  name      String
+  code      String   @unique
+  address   String
+  city      String
+  state     String
+  pincode   String
+  phone     String?
+  email     String?
+  schoolId  Int
+  school    School   @relation(fields: [schoolId], references: [id])
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Additional models for Sprint 1
+model Branding {
+  id             Int      @id @default(autoincrement())
+  schoolId       Int      @unique
+  school         School   @relation(fields: [schoolId], references: [id])
+  primaryColor   String   @default("#1976d2")
+  secondaryColor String   @default("#424242")
+  logoUrl        String?
+  faviconUrl     String?
+  fontFamily     String   @default("Roboto")
+  customCss      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// Missing models referenced in backend
+model Student {
+  id        Int      @id @default(autoincrement())
+  firstName String
+  lastName  String
+  rollNo    String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Fee {
+  id        Int      @id @default(autoincrement())
+  name      String
+  amount    Float
+  dueDate   DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Staff attendance and leave management
+model StaffAttendance {
+  id        Int          @id @default(autoincrement())
+  staffId   Int
+  staff     StaffProfile @relation(fields: [staffId], references: [id])
+  date      DateTime
+  checkIn   DateTime?
+  checkOut  DateTime?
+  status    String // present, absent, half-day, holiday, leave
+  remarks   String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model LeaveRequest {
+  id            Int          @id @default(autoincrement())
+  staffId       Int
+  staff         StaffProfile @relation(fields: [staffId], references: [id])
+  leaveType     String // casual, sick, earned, unpaid
+  startDate     DateTime
+  endDate       DateTime
+  reason        String
+  status        String       @default("pending") // pending, approved, rejected
+  approverNotes String?
+  approvedById  Int?
+  approvedDate  DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+// Sprint 2: Enhanced Attendance Models
+model AttendanceSession {
+  id           Int      @id @default(autoincrement())
+  classId      Int
+  class        Class    @relation(fields: [classId], references: [id])
+  date         DateTime
+  takenById    Int
+  takenBy      User     @relation(fields: [takenById], references: [id])
+  status       String   @default("in-progress") // in-progress, completed
+  totalPresent Int      @default(0)
+  totalAbsent  Int      @default(0)
+  totalLate    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  attendanceRecords AttendanceRecord[]
+}
+
+model AttendanceRecord {
+  id        Int               @id @default(autoincrement())
+  sessionId Int
+  session   AttendanceSession @relation(fields: [sessionId], references: [id])
+  studentId Int
+  student   StudentProfile    @relation(fields: [studentId], references: [id])
+  status    String // present, absent, late, holiday, leave
+  timeIn    DateTime?
+  remarks   String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@unique([sessionId, studentId])
+}
+
+// Sprint 2: Fee Management Models  
+model FeeCategory {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  type        String // mandatory, optional
+  schoolId    Int
+  school      School   @relation(fields: [schoolId], references: [id])
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  feeStructures FeeStructure[]
+}
+
+model FeeDiscount {
+  id        Int      @id @default(autoincrement())
+  name      String
+  type      String // percentage, fixed
+  value     Float
+  criteria  String? // merit, sibling, staff-child, etc
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  studentDiscounts StudentDiscount[]
+}
+
+model StudentDiscount {
+  id         Int            @id @default(autoincrement())
+  studentId  Int
+  student    StudentProfile @relation(fields: [studentId], references: [id])
+  discountId Int
+  discount   FeeDiscount    @relation(fields: [discountId], references: [id])
+  validFrom  DateTime
+  validTill  DateTime?
+  approvedBy Int
+  reason     String?
+  createdAt  DateTime       @default(now())
+
+  @@unique([studentId, discountId])
+}
+
+model FeePayment {
+  id            Int            @id @default(autoincrement())
+  studentId     Int
+  student       StudentProfile @relation(fields: [studentId], references: [id])
+  amount        Float
+  paymentDate   DateTime       @default(now())
+  paymentMethod String // cash, cheque, online, card
+  transactionId String?
+  receiptNumber String         @unique
+  collectedById Int
+  collectedBy   User           @relation(fields: [collectedById], references: [id])
+  remarks       String?
+  status        String         @default("completed") // completed, pending, failed, refunded
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  paymentDetails FeePaymentDetail[]
+}
+
+model FeePaymentDetail {
+  id             Int          @id @default(autoincrement())
+  paymentId      Int
+  payment        FeePayment   @relation(fields: [paymentId], references: [id])
+  feeStructureId Int
+  feeStructure   FeeStructure @relation(fields: [feeStructureId], references: [id])
+  amount         Float
+
+  @@unique([paymentId, feeStructureId])
+}
+
+model FeeReminder {
+  id        Int            @id @default(autoincrement())
+  studentId Int
+  student   StudentProfile @relation(fields: [studentId], references: [id])
+  type      String // sms, email, notification
+  channel   String // parent, student, both
+  message   String
+  sentDate  DateTime       @default(now())
+  status    String // sent, failed, pending
+  dueAmount Float
+  response  String? // parent response if any
+  createdAt DateTime       @default(now())
+}
+
+// Parent-Student Relationship
+model ParentStudentMapping {
+  id           Int            @id @default(autoincrement())
+  parentId     Int
+  parent       User           @relation("ParentMappings", fields: [parentId], references: [id])
+  studentId    Int
+  student      StudentProfile @relation(fields: [studentId], references: [id])
+  relationship String // father, mother, guardian
+  isPrimary    Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+
+  @@unique([parentId, studentId])
+}
+
+// Sprint 3: Notification System
+model NotificationTemplate {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  title       String?
+  message     String
+  variables   String? // JSON array of available variables
+  type        String   @default("info") // info, warning, error, success
+  channel     String   @default("in-app") // email, sms, push, in-app
+  isActive    Boolean  @default(true)
+  createdById Int
+  createdBy   User     @relation(fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  notificationLogs NotificationLog[]
+}
+
+model NotificationLog {
+  id             Int                   @id @default(autoincrement())
+  title          String?
+  message        String
+  type           String                @default("info") // info, warning, error, success
+  channel        String                @default("in-app") // email, sms, push, in-app
+  recipientCount Int?
+  sentBy         Int
+  sentByUser     User                  @relation("NotificationsSent", fields: [sentBy], references: [id])
+  templateId     Int?
+  template       NotificationTemplate? @relation(fields: [templateId], references: [id])
+  status         String                @default("sent") // sent, failed, scheduled
+  metadata       String? // JSON for tracking filters, recipients etc
+  createdAt      DateTime              @default(now())
+  User           User?                 @relation(fields: [userId], references: [id])
+  userId         Int?
+}
+
+// Sprint 3: Media Sharing
+model MediaFile {
+  id           Int          @id @default(autoincrement())
+  title        String?
+  description  String?
+  fileName     String
+  originalName String
+  filePath     String
+  fileSize     Int
+  mimeType     String
+  type         String? // image, video, document
+  url          String?
+  thumbnailUrl String?
+  uploadedById Int
+  uploadedBy   User         @relation(fields: [uploadedById], references: [id])
+  folderId     Int?
+  folder       MediaFolder? @relation(fields: [folderId], references: [id])
+  isPublic     Boolean      @default(false)
+  metadata     String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  sharedWith     MediaShare[]   @relation("SharedFiles")
+  galleryItems   GalleryItem[]
+  tags           MediaFileTag[]
+  albumFiles     AlbumFile[]
+  // shares          MediaShare[] @relation("CreatedShares") // This is handled by mediaSharesCreated
+  coverForAlbums Album[]        @relation("AlbumCover")
+}
+
+model MediaFolder {
+  id          Int           @id @default(autoincrement())
+  name        String
+  parentId    Int?
+  parent      MediaFolder?  @relation("FolderHierarchy", fields: [parentId], references: [id])
+  subfolders  MediaFolder[] @relation("FolderHierarchy")
+  createdById Int
+  createdBy   User          @relation(fields: [createdById], references: [id])
+  isPublic    Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  files MediaFile[]
+}
+
+model MediaShare {
+  id             Int       @id @default(autoincrement())
+  fileId         Int
+  file           MediaFile @relation("SharedFiles", fields: [fileId], references: [id])
+  token          String?   @unique
+  sharedWith     String // user, class, role, public
+  sharedId       Int? // userId, classId, roleId
+  permissions    String    @default("view") // view, download, edit
+  expiresAt      DateTime?
+  createdById    Int?
+  createdBy      User?     @relation("CreatedShares", fields: [createdById], references: [id])
+  accessCount    Int       @default(0)
+  lastAccessedAt DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@unique([fileId, sharedWith, sharedId])
+}
+
+model GalleryItem {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  mediaId     Int
+  media       MediaFile @relation(fields: [mediaId], references: [id])
+  albumId     Int?
+  album       Album?    @relation(fields: [albumId], references: [id])
+  eventId     Int?
+  sortOrder   Int       @default(0)
+  isPublic    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+}
+
+model Album {
+  id           Int        @id @default(autoincrement())
+  name         String
+  description  String?
+  isPublic     Boolean    @default(true)
+  createdById  Int
+  createdBy    User       @relation(fields: [createdById], references: [id])
+  coverImageId Int?
+  coverImage   MediaFile? @relation("AlbumCover", fields: [coverImageId], references: [id])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  items GalleryItem[]
+  files AlbumFile[]
+}
+
+// Sprint 3: Expense Management
+model ExpenseCategory {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  budget      Float? // optional budget limit
+  type        String   @default("expense") // income, expense
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  expenses Expense[]
+}
+
+model Expense {
+  id              Int             @id @default(autoincrement())
+  categoryId      Int
+  category        ExpenseCategory @relation(fields: [categoryId], references: [id])
+  title           String
+  description     String?
+  amount          Float
+  vendor          String?
+  type            String          @default("expense") // income, expense
+  paymentMethod   String? // cash, bank, cheque, online
+  referenceNumber String?
+  date            DateTime
+  submittedById   Int
+  submittedBy     User            @relation(fields: [submittedById], references: [id])
+  approvedById    Int?
+  approvedBy      User?           @relation("ExpenseApprover", fields: [approvedById], references: [id])
+  approvedAt      DateTime?
+  status          String          @default("pending") // pending, approved, rejected
+  rejectedReason  String?
+  attachmentUrl   String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  receipts        ExpenseReceipt[]
+  approvalHistory ExpenseApprovalHistory[]
+}
+
+model Budget {
+  id           Int      @id @default(autoincrement())
+  name         String
+  categoryId   Int?
+  academicYear String
+  amount       Float
+  startDate    DateTime
+  endDate      DateTime
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Sprint 4: Events & Calendar
+model Event {
+  id             Int      @id @default(autoincrement())
+  title          String
+  description    String?
+  type           String // academic, extracurricular, holiday, meeting
+  startDate      DateTime
+  endDate        DateTime
+  isAllDay       Boolean  @default(false)
+  location       String?
+  isRecurring    Boolean  @default(false)
+  recurrenceRule String? // JSON for recurrence pattern
+  maxAttendees   Int?
+  isPublic       Boolean  @default(true)
+  createdById    Int
+  createdBy      User     @relation(fields: [createdById], references: [id])
+  classId        Int?
+  class          Class?   @relation(fields: [classId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  rsvps    EventRSVP[]
+  School   School?     @relation(fields: [schoolId], references: [id])
+  schoolId Int?
+}
+
+model EventRSVP {
+  id          Int      @id @default(autoincrement())
+  eventId     Int
+  event       Event    @relation(fields: [eventId], references: [id])
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  status      String // attending, not-attending, maybe
+  respondedAt DateTime @default(now())
+
+  @@unique([eventId, userId])
+}
+
+// Sprint 6: Library Management
+model Book {
+  id              Int       @id @default(autoincrement())
+  isbn            String?   @unique
+  title           String
+  author          String
+  publisher       String?
+  edition         String?
+  category        String
+  totalCopies     Int       @default(1)
+  availableCopies Int       @default(1)
+  location        String? // shelf/rack location
+  price           Float?
+  purchaseDate    DateTime?
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  borrowRecords BookBorrow[]
+}
+
+model BookBorrow {
+  id           Int       @id @default(autoincrement())
+  bookId       Int
+  book         Book      @relation(fields: [bookId], references: [id])
+  borrowerId   Int
+  borrower     User      @relation("BookBorrower", fields: [borrowerId], references: [id])
+  borrowDate   DateTime  @default(now())
+  dueDate      DateTime
+  returnDate   DateTime?
+  fine         Float     @default(0)
+  status       String    @default("borrowed") // borrowed, returned, overdue
+  issuedById   Int
+  issuedBy     User      @relation("BookIssuer", fields: [issuedById], references: [id])
+  returnedById Int?
+  returnedBy   User?     @relation("BookReturner", fields: [returnedById], references: [id])
+}
+
+// Sprint 7: Transport Management
+model TransportRoute {
+  id            Int      @id @default(autoincrement())
+  name          String
+  description   String?
+  startLocation String
+  endLocation   String
+  distance      Float?
+  estimatedTime Int? // in minutes
+  fee           Float    @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  stops       RouteStop[]
+  vehicles    VehicleRoute[]
+  assignments TransportAssignment[]
+}
+
+model RouteStop {
+  id            Int            @id @default(autoincrement())
+  routeId       Int
+  route         TransportRoute @relation(fields: [routeId], references: [id])
+  stopName      String
+  landmark      String?
+  estimatedTime String? // HH:MM format
+  sequence      Int
+
+  @@unique([routeId, sequence])
+}
+
+model Vehicle {
+  id            Int      @id @default(autoincrement())
+  vehicleNumber String   @unique
+  type          String // bus, van, car
+  capacity      Int
+  driverName    String
+  driverPhone   String
+  driverLicense String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  routes      VehicleRoute[]
+  assignments TransportAssignment[]
+}
+
+model VehicleRoute {
+  id           Int            @id @default(autoincrement())
+  vehicleId    Int
+  vehicle      Vehicle        @relation(fields: [vehicleId], references: [id])
+  routeId      Int
+  route        TransportRoute @relation(fields: [routeId], references: [id])
+  academicYear String
+  isActive     Boolean        @default(true)
+
+  @@unique([vehicleId, routeId, academicYear])
+}
+
+model TransportAssignment {
+  id           Int            @id @default(autoincrement())
+  studentId    Int
+  student      StudentProfile @relation(fields: [studentId], references: [id])
+  routeId      Int
+  route        TransportRoute @relation(fields: [routeId], references: [id])
+  vehicleId    Int?
+  vehicle      Vehicle?       @relation(fields: [vehicleId], references: [id])
+  stopId       Int?
+  pickupTime   String? // HH:MM format
+  academicYear String
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+
+  @@unique([studentId, academicYear])
+}
+
+// Sprint 8: Hostel Management
+model HostelBlock {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  type        String // boys, girls, co-ed
+  totalRooms  Int
+  wardenId    Int?
+  warden      User?    @relation("HostelWarden", fields: [wardenId], references: [id])
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  rooms HostelRoom[]
+}
+
+model HostelRoom {
+  id         Int         @id @default(autoincrement())
+  blockId    Int
+  block      HostelBlock @relation(fields: [blockId], references: [id])
+  roomNumber String
+  type       String // single, double, triple, dormitory
+  capacity   Int
+  fee        Float       @default(0)
+  amenities  String? // JSON array
+  isActive   Boolean     @default(true)
+
+  allocations HostelAllocation[]
+
+  @@unique([blockId, roomNumber])
+}
+
+model HostelAllocation {
+  id             Int            @id @default(autoincrement())
+  roomId         Int
+  room           HostelRoom     @relation(fields: [roomId], references: [id])
+  studentId      Int
+  student        StudentProfile @relation(fields: [studentId], references: [id])
+  academicYear   String
+  allocationDate DateTime       @default(now())
+  vacateDate     DateTime?
+  status         String         @default("allocated") // allocated, vacated
+
+  @@unique([studentId, academicYear])
+}
+
+// Sprint 9: Inventory & Assets
+model AssetCategory {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+  isActive    Boolean @default(true)
+
+  assets Asset[]
+}
+
+model Asset {
+  id             Int           @id @default(autoincrement())
+  categoryId     Int
+  category       AssetCategory @relation(fields: [categoryId], references: [id])
+  name           String
+  description    String?
+  assetTag       String        @unique
+  serialNumber   String?
+  brand          String?
+  model          String?
+  purchaseDate   DateTime?
+  purchasePrice  Float?
+  currentValue   Float?
+  location       String?
+  condition      String        @default("good") // excellent, good, fair, poor
+  status         String        @default("active") // active, maintenance, disposed
+  warrantyExpiry DateTime?
+  isActive       Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  assignments  AssetAssignment[]
+  maintenances AssetMaintenance[]
+}
+
+model AssetAssignment {
+  id           Int       @id @default(autoincrement())
+  assetId      Int
+  asset        Asset     @relation(fields: [assetId], references: [id])
+  assignedTo   Int
+  assignee     User      @relation("AssetAssignee", fields: [assignedTo], references: [id])
+  assignedDate DateTime  @default(now())
+  returnDate   DateTime?
+  condition    String?
+  notes        String?
+  isActive     Boolean   @default(true)
+}
+
+model AssetMaintenance {
+  id          Int       @id @default(autoincrement())
+  assetId     Int
+  asset       Asset     @relation(fields: [assetId], references: [id])
+  type        String // scheduled, repair, upgrade
+  description String
+  cost        Float?
+  vendorName  String?
+  startDate   DateTime
+  endDate     DateTime?
+  status      String    @default("scheduled") // scheduled, in-progress, completed
+  performedBy Int?
+  performer   User?     @relation("MaintenancePerformer", fields: [performedBy], references: [id])
+}
+
+// Sprint 10: Health Records
+model HealthRecord {
+  id               Int            @id @default(autoincrement())
+  studentId        Int
+  student          StudentProfile @relation(fields: [studentId], references: [id])
+  height           Float? // in cm
+  weight           Float? // in kg
+  bloodGroup       String?
+  allergies        String?
+  medications      String?
+  medicalHistory   String?
+  emergencyContact String?
+  emergencyPhone   String?
+  doctorName       String?
+  doctorPhone      String?
+  lastCheckup      DateTime?
+  notes            String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  vaccinations Vaccination[]
+}
+
+model Vaccination {
+  id             Int          @id @default(autoincrement())
+  healthRecordId Int
+  healthRecord   HealthRecord @relation(fields: [healthRecordId], references: [id])
+  vaccineName    String
+  dateGiven      DateTime
+  nextDue        DateTime?
+  givenBy        String?
+  notes          String?
+}
+
+model Certificate {
+  id                Int            @id @default(autoincrement())
+  studentId         Int
+  student           StudentProfile @relation(fields: [studentId], references: [id])
+  type              String // transfer, character, study, bonafide
+  purpose           String?
+  issuedDate        DateTime       @default(now())
+  validTill         DateTime?
+  issuedById        Int
+  issuedBy          User           @relation("CertificateIssuer", fields: [issuedById], references: [id])
+  certificateNumber String         @unique
+  template          String? // template used
+  status            String         @default("active") // active, revoked
+}
+
+// Sprint 11: Alumni & Career
+model Alumni {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id])
+  graduationYear  Int
+  course          String?
+  currentCompany  String?
+  designation     String?
+  workEmail       String?
+  linkedinProfile String?
+  achievements    String?
+  isVerified      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model JobPosting {
+  id           Int      @id @default(autoincrement())
+  title        String
+  company      String
+  description  String
+  requirements String?
+  location     String?
+  salary       String?
+  type         String // full-time, part-time, internship
+  postedById   Int
+  postedBy     User     @relation("JobPoster", fields: [postedById], references: [id])
+  expiryDate   DateTime
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  applications JobApplication[]
+}
+
+model JobApplication {
+  id          Int        @id @default(autoincrement())
+  jobId       Int
+  job         JobPosting @relation(fields: [jobId], references: [id])
+  applicantId Int
+  applicant   User       @relation("JobApplicant", fields: [applicantId], references: [id])
+  resumeUrl   String?
+  coverLetter String?
+  status      String     @default("applied") // applied, shortlisted, rejected, hired
+  appliedAt   DateTime   @default(now())
+
+  @@unique([jobId, applicantId])
+}
+
+// Sprint 5 Enhanced Models
+model Subject {
+  id          Int      @id @default(autoincrement())
+  name        String
+  code        String   @unique
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  timetableSlots TimetableSlot[]
+  examSubjects   ExamSubject[]
+  ExamResult     ExamResult[]
+}
+
+model TimetableSlot {
+  id               Int             @id @default(autoincrement())
+  classId          Int
+  class            Class           @relation(fields: [classId], references: [id])
+  subjectId        Int
+  subject          Subject         @relation(fields: [subjectId], references: [id])
+  teacherId        Int?
+  teacher          User?           @relation("TimetableTeacher", fields: [teacherId], references: [id])
+  dayOfWeek        Int // 1=Monday, 7=Sunday
+  startTime        String // HH:MM format
+  endTime          String // HH:MM format
+  roomNumber       String?
+  academicYear     String
+  isActive         Boolean         @default(true)
+  TeacherProfile   TeacherProfile? @relation(fields: [teacherProfileId], references: [id])
+  teacherProfileId Int?
+
+  @@unique([classId, dayOfWeek, startTime, academicYear])
+}
+
+model HomeworkSubmission {
+  id            Int            @id @default(autoincrement())
+  homeworkId    Int
+  homework      Homework       @relation(fields: [homeworkId], references: [id])
+  studentId     Int
+  student       StudentProfile @relation(fields: [studentId], references: [id])
+  content       String?
+  attachmentUrl String?
+  submittedAt   DateTime       @default(now())
+  grade         String?
+  feedback      String?
+  gradedAt      DateTime?
+  gradedById    Int?
+  gradedBy      User?          @relation("HomeworkGrader", fields: [gradedById], references: [id])
+
+  @@unique([homeworkId, studentId])
+}
+
+model ExamSubject {
+  id        Int     @id @default(autoincrement())
+  examId    Int
+  exam      Exam    @relation(fields: [examId], references: [id])
+  subjectId Int
+  subject   Subject @relation(fields: [subjectId], references: [id])
+  maxMarks  Int     @default(100)
+
+  @@unique([examId, subjectId])
+}
+
+// Additional models for all sprints
+model MediaTag {
+  id    Int            @id @default(autoincrement())
+  name  String         @unique
+  files MediaFileTag[]
+}
+
+model MediaFileTag {
+  id     Int       @id @default(autoincrement())
+  fileId Int
+  file   MediaFile @relation(fields: [fileId], references: [id])
+  tagId  Int
+  tag    MediaTag  @relation(fields: [tagId], references: [id])
+
+  @@unique([fileId, tagId])
+}
+
+model AlbumFile {
+  id      Int       @id @default(autoincrement())
+  albumId Int
+  album   Album     @relation(fields: [albumId], references: [id])
+  fileId  Int
+  file    MediaFile @relation(fields: [fileId], references: [id])
+  order   Int       @default(0)
+
+  @@unique([albumId, fileId])
+}
+
+model ExpenseReceipt {
+  id           Int      @id @default(autoincrement())
+  expenseId    Int
+  expense      Expense  @relation(fields: [expenseId], references: [id])
+  fileName     String
+  originalName String
+  filePath     String
+  fileSize     Int
+  mimeType     String
+  createdAt    DateTime @default(now())
+}
+
+model ExpenseApprovalHistory {
+  id        Int      @id @default(autoincrement())
+  expenseId Int
+  expense   Expense  @relation(fields: [expenseId], references: [id])
+  action    String // submitted, approved, rejected, updated
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  comment   String?
+  createdAt DateTime @default(now())
+}
+
+// Additional Sprint 12 Models (Analytics, Reports, etc.)
+model SystemLog {
+  id        Int      @id @default(autoincrement())
+  action    String
+  userId    Int?
+  user      User?    @relation("SystemLogger", fields: [userId], references: [id])
+  details   String?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+}

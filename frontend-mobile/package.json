@@ -1,0 +1,14 @@
+{
+  "name": "frontend-mobile",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "quasar dev -m capacitor -T android",
+    "build-android": "quasar build -m capacitor -T android",
+    "build-ios": "quasar build -m capacitor -T ios"
+  },
+  "dependencies": {
+    "quasar": "^2.13.2",
+    "vue": "^3.4.0",
+    "axios": "^1.4.0"
+  }
+}
