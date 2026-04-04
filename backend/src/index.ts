@@ -3,9 +3,9 @@ import cors from 'cors';
 import bodyParser from 'body-parser';
 import YAML from 'yamljs';
 import swaggerUi from 'swagger-ui-express';
-import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
+import { tenantRegistry } from './lib/tenant-registry';
 
 // Import multi-tenant routes
 import authMultitenantRouter from './routes/auth.multitenant';
@@ -46,8 +46,14 @@ import libraryRouter from './routes/library';
 import transportRouter from './routes/transport';
 import comprehensiveRouter from './routes/comprehensive';
 
-const prisma = new PrismaClient();
 const app = express();
+
+// Legacy helper: get prisma from req or fallback to first tenant's DB
+const getPrisma = (req: any) => {
+  if (req.prisma) return req.prisma;
+  // Fallback for legacy routes — use first available tenant
+  try { return tenantRegistry.getClient('SCH001'); } catch { return null; }
+};
 
 // CORS configuration for cross-platform access
 const corsOptions = {
@@ -119,7 +125,7 @@ app.post('/api/auth/login-legacy', async (req, res) => {
   try {
     const { username, password } = req.body;
     // Username can be an email in this system
-    const user = await prisma.user.findUnique({ 
+    const user = await getPrisma(req).user.findUnique({ 
       where: { email: username },
       include: {
         role: true,
@@ -186,26 +192,26 @@ const authMiddleware = authMiddlewareImport;
 
 // Users - profile
 app.get('/api/users/me', authMiddleware, async (req, res) => {
-  const u = await prisma.user.findUnique({ where: { id: (req as any).user.sub } });
+  const u = await getPrisma(req).user.findUnique({ where: { id: (req as any).user.sub } });
   if (!u) return res.status(404).json({ error: 'Not found' });
   res.json({ id: u.id, username: u.username, name: u.name, phone: u.phone, preferredLanguage: u.preferredLanguage, theme: u.theme });
 });
 
 app.put('/api/users/me', authMiddleware, async (req, res) => {
   const data = req.body;
-  const u = await prisma.user.update({ where: { id: (req as any).user.sub }, data });
+  const u = await getPrisma(req).user.update({ where: { id: (req as any).user.sub }, data });
   res.json(u);
 });
 
 // Schools & branding
 app.get('/api/schools', authMiddleware, async (req, res) => {
-  const schools = await prisma.school.findMany();
+  const schools = await getPrisma(req).school.findMany();
   res.json(schools);
 });
 
 app.get('/api/schools/:id/branding', authMiddleware, async (req, res) => {
   const id = Number(req.params.id);
-  const b = await prisma.branding.findUnique({ where: { schoolId: id } });
+  const b = await getPrisma(req).branding.findUnique({ where: { schoolId: id } });
   res.json(b);
 });
 
@@ -213,12 +219,12 @@ app.put('/api/schools/:id/branding', authMiddleware, async (req, res) => {
   const id = Number(req.params.id);
   const data = req.body;
   // upsert
-  const existing = await prisma.branding.findUnique({ where: { schoolId: id } });
+  const existing = await getPrisma(req).branding.findUnique({ where: { schoolId: id } });
   if (existing) {
-    const updated = await prisma.branding.update({ where: { schoolId: id }, data });
+    const updated = await getPrisma(req).branding.update({ where: { schoolId: id }, data });
     return res.json(updated);
   } else {
-    const created = await prisma.branding.create({ data: { ...data, schoolId: id } });
+    const created = await getPrisma(req).branding.create({ data: { ...data, schoolId: id } });
     return res.json(created);
   }
 });
@@ -259,7 +265,7 @@ app.post('/api/attendance/sync', authMiddleware, async (req, res) => {
   // naive upsert: create attendance records
   const created = [];
   for (const r of records) {
-    const c = await prisma.attendance.create({ data: r });
+    const c = await getPrisma(req).attendance.create({ data: r });
     created.push(c);
   }
   res.json({ createdCount: created.length });
@@ -267,7 +273,7 @@ app.post('/api/attendance/sync', authMiddleware, async (req, res) => {
 
 // Legacy fees endpoints (kept for compatibility)
 app.get('/api/fees-legacy', authMiddleware, async (req, res) => {
-  const fees = await prisma.feeStructure.findMany({
+  const fees = await getPrisma(req).feeStructure.findMany({
     include: {
       class: true
     }
@@ -277,13 +283,13 @@ app.get('/api/fees-legacy', authMiddleware, async (req, res) => {
 
 app.post('/api/fees-legacy', authMiddleware, async (req, res) => {
   const data = req.body;
-  const f = await prisma.feeStructure.create({ data });
+  const f = await getPrisma(req).feeStructure.create({ data });
   res.status(201).json(f);
 });
 
 // Roles and Permissions
 app.get('/api/roles', authMiddleware, async (req, res) => {
-  const roles = await prisma.role.findMany({
+  const roles = await getPrisma(req).role.findMany({
     include: {
       _count: {
         select: { users: true }
@@ -294,7 +300,7 @@ app.get('/api/roles', authMiddleware, async (req, res) => {
 });
 
 app.get('/api/permissions', authMiddleware, async (req, res) => {
-  const permissions = await prisma.permission.findMany({
+  const permissions = await getPrisma(req).permission.findMany({
     orderBy: [
       { module: 'asc' },
       { resource: 'asc' },
@@ -306,7 +312,7 @@ app.get('/api/permissions', authMiddleware, async (req, res) => {
 
 // Notifications endpoints
 app.get('/api/notifications', authMiddleware, async (req: any, res) => {
-  const notifications = await prisma.notification.findMany({
+  const notifications = await getPrisma(req).notification.findMany({
     where: { userId: req.user.sub },
     orderBy: { createdAt: 'desc' },
     take: 50
@@ -315,7 +321,7 @@ app.get('/api/notifications', authMiddleware, async (req: any, res) => {
 });
 
 app.put('/api/notifications/:id/read', authMiddleware, async (req: any, res) => {
-  const notification = await prisma.notification.update({
+  const notification = await getPrisma(req).notification.update({
     where: { 
       id: Number(req.params.id),
       userId: req.user.sub 
@@ -327,7 +333,7 @@ app.put('/api/notifications/:id/read', authMiddleware, async (req: any, res) => 
 
 // Classes
 app.get('/api/classes', authMiddleware, async (req, res) => {
-  const classes = await prisma.class.findMany({
+  const classes = await getPrisma(req).class.findMany({
     include: {
       school: true,
       _count: {
@@ -359,7 +365,18 @@ app.get('/api/dashboard/stats', authMiddleware, async (req: any, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Backend running on http://localhost:${PORT}`);
-  console.log(`API Documentation available at http://localhost:${PORT}/docs`);
-});
+// Initialize tenant registry and start server
+async function start() {
+  try {
+    await tenantRegistry.loadTenants();
+    app.listen(PORT, () => {
+      console.log(`\n🚀 Backend running on http://localhost:${PORT}`);
+      console.log(`📚 API Docs: http://localhost:${PORT}/docs\n`);
+    });
+  } catch (err) {
+    console.error('❌ Failed to start server:', err);
+    process.exit(1);
+  }
+}
+
+start();

@@ -1,12 +1,11 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all applications
 router.get('/', authMiddleware, requirePermission('application.read'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { status, academicYear, grade, page = 1, limit = 20, search } = req.query;
     
@@ -73,6 +72,7 @@ router.get('/', authMiddleware, requirePermission('application.read'), async (re
 
 // Get single application
 router.get('/:id', authMiddleware, requirePermission('application.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const application = await prisma.application.findUnique({
       where: { id: Number(req.params.id) },
@@ -107,6 +107,7 @@ router.get('/:id', authMiddleware, requirePermission('application.read'), async 
 
 // Create application
 router.post('/', authMiddleware, requirePermission('application.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     // Generate application number
     const count = await prisma.application.count();
@@ -136,6 +137,7 @@ router.post('/', authMiddleware, requirePermission('application.create'), async 
 
 // Update application
 router.put('/:id', authMiddleware, requirePermission('application.update'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const existingApp = await prisma.application.findUnique({
       where: { id: Number(req.params.id) }
@@ -165,6 +167,7 @@ router.put('/:id', authMiddleware, requirePermission('application.update'), asyn
 
 // Delete application
 router.delete('/:id', authMiddleware, requirePermission('application.delete'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const application = await prisma.application.findUnique({
       where: { id: Number(req.params.id) }
@@ -203,6 +206,7 @@ router.delete('/:id', authMiddleware, requirePermission('application.delete'), a
 
 // Add application note
 router.post('/:id/notes', authMiddleware, requirePermission('application.update'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const application = await prisma.application.findUnique({
       where: { id: Number(req.params.id) }
@@ -234,6 +238,7 @@ router.post('/:id/notes', authMiddleware, requirePermission('application.update'
 
 // Upload document
 router.post('/:id/documents', authMiddleware, requirePermission('application.update'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const application = await prisma.application.findUnique({
       where: { id: Number(req.params.id) }
@@ -261,6 +266,7 @@ router.post('/:id/documents', authMiddleware, requirePermission('application.upd
 
 // Delete document
 router.delete('/:id/documents/:docId', authMiddleware, requirePermission('application.update'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const document = await prisma.applicationDocument.findFirst({
       where: {
@@ -286,6 +292,7 @@ router.delete('/:id/documents/:docId', authMiddleware, requirePermission('applic
 
 // Approve application
 router.post('/:id/approve', authMiddleware, requirePermission('application.approve'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const application = await prisma.application.findUnique({
       where: { id: Number(req.params.id) }
@@ -331,6 +338,7 @@ router.post('/:id/approve', authMiddleware, requirePermission('application.appro
 
 // Reject application
 router.post('/:id/reject', authMiddleware, requirePermission('application.approve'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const application = await prisma.application.findUnique({
       where: { id: Number(req.params.id) }

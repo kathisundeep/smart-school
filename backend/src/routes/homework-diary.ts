@@ -1,10 +1,8 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
 import { body, validationResult } from 'express-validator';
 import { authenticateUser, checkPermission } from '../middleware/auth.multitenant';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // ============================================
 // HOMEWORK MANAGEMENT
@@ -12,6 +10,7 @@ const prisma = new PrismaClient();
 
 // Get homework for a class
 router.get('/homework', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { classSectionId, subjectId, dueDate, page = 1, limit = 20 } = req.query;
 
   try {
@@ -105,6 +104,7 @@ router.get('/homework', authenticateUser, async (req, res) => {
 
 // Get single homework details
 router.get('/homework/:id', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
 
   try {
@@ -160,6 +160,7 @@ router.post('/homework', [
   body('description').notEmpty(),
   body('dueDate').isISO8601()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -268,6 +269,7 @@ router.put('/homework/:id', [
   authenticateUser,
   checkPermission('homework.manage')
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
   const updates = req.body;
 
@@ -313,6 +315,7 @@ router.post('/homework/:id/submit', [
   authenticateUser,
   body('studentId').isInt()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
   const { studentId, content, attachments } = req.body;
 
@@ -380,6 +383,7 @@ router.put('/homework/:id/submissions/:submissionId/grade', [
   checkPermission('homework.manage'),
   body('grade').notEmpty()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const { submissionId } = req.params;
   const { grade, feedback } = req.body;
 
@@ -442,6 +446,7 @@ router.put('/homework/:id/submissions/:submissionId/grade', [
 
 // Get diary entries
 router.get('/diary', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { classSectionId, studentId, date, page = 1, limit = 20 } = req.query;
 
   try {
@@ -551,6 +556,7 @@ router.post('/diary', [
   body('content').notEmpty(),
   body('type').isIn(['general', 'specific'])
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -676,6 +682,7 @@ router.post('/diary/:id/acknowledge', [
   authenticateUser,
   body('remarks').optional()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
   const { remarks } = req.body;
 

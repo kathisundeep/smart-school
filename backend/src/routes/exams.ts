@@ -1,12 +1,11 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all exams
 router.get('/', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { 
       page = 1, 
@@ -141,6 +140,7 @@ router.get('/', authMiddleware, async (req: any, res) => {
 
 // Get single exam with details
 router.get('/:id', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const exam = await prisma.exam.findUnique({
       where: { id: Number(req.params.id) },
@@ -216,6 +216,7 @@ router.get('/:id', authMiddleware, async (req: any, res) => {
 
 // Create exam
 router.post('/', authMiddleware, requirePermission('exam.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       name,
@@ -319,6 +320,7 @@ router.post('/', authMiddleware, requirePermission('exam.create'), async (req: a
 
 // Update exam
 router.put('/:id', authMiddleware, requirePermission('exam.update'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const exam = await prisma.exam.findUnique({
       where: { id: Number(req.params.id) }
@@ -399,6 +401,7 @@ router.put('/:id', authMiddleware, requirePermission('exam.update'), async (req:
 
 // Delete exam
 router.delete('/:id', authMiddleware, requirePermission('exam.delete'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const exam = await prisma.exam.findUnique({
       where: { id: Number(req.params.id) },
@@ -433,6 +436,7 @@ router.delete('/:id', authMiddleware, requirePermission('exam.delete'), async (r
 
 // Enter exam results
 router.post('/:examId/results', authMiddleware, requirePermission('exam.grade'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { results } = req.body;
     
@@ -518,7 +522,7 @@ router.post('/:examId/results', authMiddleware, requirePermission('exam.grade'),
     );
     
     // Calculate and update overall results
-    await updateOverallResults(Number(req.params.examId));
+    await updateOverallResults(prisma, Number(req.params.examId));
     
     res.status(201).json({ 
       success: true, 
@@ -533,6 +537,7 @@ router.post('/:examId/results', authMiddleware, requirePermission('exam.grade'),
 
 // Get exam results for a student
 router.get('/:examId/results/student/:studentId', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const results = await prisma.examResult.findMany({
       where: {
@@ -571,7 +576,8 @@ router.get('/:examId/results/student/:studentId', authMiddleware, async (req: an
     
     // Get class rank
     const rank = await getStudentRank(
-      Number(req.params.examId), 
+      prisma,
+      Number(req.params.examId),
       Number(req.params.studentId),
       exam.classId
     );
@@ -598,6 +604,7 @@ router.get('/:examId/results/student/:studentId', authMiddleware, async (req: an
 
 // Get class performance analytics
 router.get('/:examId/analytics', authMiddleware, requirePermission('exam.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const exam = await prisma.exam.findUnique({
       where: { id: Number(req.params.examId) },
@@ -702,6 +709,7 @@ router.get('/:examId/analytics', authMiddleware, requirePermission('exam.read'),
 
 // Generate report cards
 router.get('/:examId/report-cards', authMiddleware, requirePermission('exam.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { studentId } = req.query;
     
@@ -768,6 +776,7 @@ router.get('/:examId/report-cards', authMiddleware, requirePermission('exam.read
       card.summary.percentage = (card.summary.totalScore / card.summary.totalMaxMarks) * 100;
       card.summary.overallGrade = calculateOverallGrade(card.summary.percentage);
       card.summary.rank = await getStudentRank(
+        prisma,
         Number(req.params.examId),
         card.student.id,
         card.student.classId
@@ -805,7 +814,7 @@ function calculateOverallGrade(percentage: number): string {
   return 'F';
 }
 
-async function getStudentRank(examId: number, studentId: number, classId: number): Promise<number> {
+async function getStudentRank(prisma: any, examId: number, studentId: number, classId: number): Promise<number> {
   // Get all students' total scores for the exam
   const allResults = await prisma.$queryRaw<any[]>`
     SELECT 
@@ -822,7 +831,7 @@ async function getStudentRank(examId: number, studentId: number, classId: number
   return studentRank || 0;
 }
 
-async function updateOverallResults(examId: number): Promise<void> {
+async function updateOverallResults(prisma: any, examId: number): Promise<void> {
   // This function can be used to update cached overall results
   // Implementation depends on specific requirements
 }

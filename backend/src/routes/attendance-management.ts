@@ -1,10 +1,8 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
 import { body, validationResult } from 'express-validator';
 import { authenticateUser, checkPermission } from '../middleware/auth.multitenant';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // ============================================
 // ATTENDANCE MANAGEMENT
@@ -12,6 +10,7 @@ const prisma = new PrismaClient();
 
 // Get attendance for a class on a specific date
 router.get('/attendance', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { classSectionId, date } = req.query;
 
   if (!classSectionId || !date) {
@@ -124,6 +123,7 @@ router.post('/attendance', [
   body('date').isISO8601(),
   body('records').isArray()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -241,6 +241,7 @@ router.post('/attendance/:id/finalize', [
   authenticateUser,
   checkPermission('attendance.manage')
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
 
   try {
@@ -265,6 +266,7 @@ router.post('/attendance/:id/finalize', [
 
 // Get attendance summary for a student
 router.get('/students/:studentId/attendance-summary', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { studentId } = req.params;
   const { startDate, endDate } = req.query;
 
@@ -343,6 +345,7 @@ router.get('/students/:studentId/attendance-summary', authenticateUser, async (r
 
 // Get monthly attendance report for a class
 router.get('/class-sections/:classSectionId/monthly-report', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { classSectionId } = req.params;
   const { month, year } = req.query;
 
@@ -435,6 +438,7 @@ router.put('/attendance/:id/bulk-update', [
   checkPermission('attendance.manage'),
   body('updates').isArray()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
   const { updates } = req.body;
 

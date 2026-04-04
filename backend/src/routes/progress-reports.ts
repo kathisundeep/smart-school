@@ -1,10 +1,8 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
 import { body, validationResult } from 'express-validator';
 import { authenticateUser, checkPermission } from '../middleware/auth.multitenant';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // ============================================
 // PROGRESS REPORT MANAGEMENT
@@ -12,6 +10,7 @@ const prisma = new PrismaClient();
 
 // Get progress reports for a student
 router.get('/students/:studentId/progress', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { studentId } = req.params;
   const { term, academicYear } = req.query;
 
@@ -102,6 +101,7 @@ router.get('/students/:studentId/progress', authenticateUser, async (req, res) =
 
 // Get progress reports for a class (teacher view)
 router.get('/class-sections/:classSectionId/progress', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { classSectionId } = req.params;
   const { subjectId, term, academicYear } = req.query;
 
@@ -227,6 +227,7 @@ router.post('/progress-reports', [
   body('term').notEmpty(),
   body('academicYear').notEmpty()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -366,6 +367,7 @@ router.post('/progress-reports/bulk', [
   body('academicYear').notEmpty(),
   body('reports').isArray()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -464,6 +466,7 @@ router.post('/progress-reports/bulk', [
 
 // Generate report card for a student
 router.get('/students/:studentId/report-card', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { studentId } = req.params;
   const { term, academicYear } = req.query;
 
@@ -634,6 +637,7 @@ function getOverallGrade(score: number): string {
 
 // Get performance analytics for a class
 router.get('/analytics/class-performance', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { classSectionId, term, academicYear } = req.query;
 
   try {

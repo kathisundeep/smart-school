@@ -1,11 +1,10 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
 import { body, validationResult } from 'express-validator';
 import { authenticateUser, checkPermission } from '../middleware/auth.multitenant';
 import bcrypt from 'bcrypt';
+import { generateUniqueUsername } from '../lib/username-utils';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // ============================================
 // STUDENT MANAGEMENT
@@ -13,6 +12,7 @@ const prisma = new PrismaClient();
 
 // Get all students
 router.get('/students', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { classSectionId, academicYearId, search, status, page = 1, limit = 20 } = req.query;
 
   try {
@@ -92,6 +92,7 @@ router.get('/students', authenticateUser, async (req, res) => {
 
 // Get single student details
 router.get('/students/:id', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
 
   try {
@@ -189,6 +190,7 @@ router.post('/students', [
   body('state').notEmpty(),
   body('zipCode').notEmpty()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -287,7 +289,7 @@ router.post('/students', [
             data: {
               schoolId: req.user.schoolId,
               email: parentEmail,
-              username: parentEmail.split('@')[0],
+              username: await generateUniqueUsername(tx, parentEmail),
               password: hashedPassword,
               firstName: parentFirstName,
               lastName: parentLastName,
@@ -346,6 +348,7 @@ router.put('/students/:id', [
   authenticateUser,
   checkPermission('students.manage')
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
   const updates = req.body;
 
@@ -384,6 +387,7 @@ router.post('/students/promote', [
   body('toClassSectionId').isInt(),
   body('toAcademicYearId').isInt()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -423,6 +427,7 @@ router.post('/students/:studentId/parents', [
   body('parentEmail').isEmail(),
   body('relationship').notEmpty()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -503,6 +508,7 @@ router.post('/students/:studentId/parents', [
 
 // Get parent's children (for parent portal)
 router.get('/parents/children', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     // Check if user is a parent
     const parent = await prisma.parent.findUnique({
@@ -554,6 +560,7 @@ router.post('/parents/add-child', [
   body('admissionNumber').notEmpty(),
   body('relationship').notEmpty()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });

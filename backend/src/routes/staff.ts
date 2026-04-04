@@ -1,13 +1,12 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all staff
 router.get('/', authMiddleware, requirePermission('staff.read'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { department, designation, isActive = 'true', page = 1, limit = 20, search } = req.query;
     
@@ -74,6 +73,7 @@ router.get('/', authMiddleware, requirePermission('staff.read'), async (req: any
 
 // Get single staff member
 router.get('/:id', authMiddleware, requirePermission('staff.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const staff = await prisma.staffProfile.findUnique({
       where: { id: Number(req.params.id) },
@@ -116,6 +116,7 @@ router.get('/:id', authMiddleware, requirePermission('staff.read'), async (req, 
 
 // Create staff member
 router.post('/', authMiddleware, requirePermission('staff.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { userData, profileData } = req.body;
     
@@ -185,6 +186,7 @@ router.post('/', authMiddleware, requirePermission('staff.create'), async (req: 
 
 // Update staff member
 router.put('/:id', authMiddleware, requirePermission('staff.update'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { userData, profileData } = req.body;
     
@@ -267,6 +269,7 @@ router.put('/:id', authMiddleware, requirePermission('staff.update'), async (req
 
 // Deactivate staff member (soft delete)
 router.post('/:id/deactivate', authMiddleware, requirePermission('staff.update'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const staff = await prisma.staffProfile.findUnique({
       where: { id: Number(req.params.id) }
@@ -299,6 +302,7 @@ router.post('/:id/deactivate', authMiddleware, requirePermission('staff.update')
 
 // Reactivate staff member
 router.post('/:id/activate', authMiddleware, requirePermission('staff.update'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const staff = await prisma.staffProfile.findUnique({
       where: { id: Number(req.params.id) }
@@ -331,6 +335,7 @@ router.post('/:id/activate', authMiddleware, requirePermission('staff.update'), 
 
 // Staff attendance
 router.get('/:id/attendance', authMiddleware, requirePermission('staff.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { startDate, endDate } = req.query;
     
@@ -359,6 +364,7 @@ router.get('/:id/attendance', authMiddleware, requirePermission('staff.read'), a
 
 // Mark attendance
 router.post('/:id/attendance', authMiddleware, requirePermission('staff.update'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const staff = await prisma.staffProfile.findUnique({
       where: { id: Number(req.params.id) }
@@ -406,6 +412,7 @@ router.post('/:id/attendance', authMiddleware, requirePermission('staff.update')
 
 // Leave requests
 router.get('/:id/leaves', authMiddleware, requirePermission('staff.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const leaves = await prisma.leaveRequest.findMany({
       where: { staffId: Number(req.params.id) },
@@ -421,6 +428,7 @@ router.get('/:id/leaves', authMiddleware, requirePermission('staff.read'), async
 
 // Create leave request
 router.post('/:id/leaves', authMiddleware, requirePermission('staff.update'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const staff = await prisma.staffProfile.findUnique({
       where: { id: Number(req.params.id) }

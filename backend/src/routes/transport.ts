@@ -1,12 +1,11 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all routes
 router.get('/routes', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { page = 1, limit = 20, search } = req.query;
     
@@ -67,6 +66,7 @@ router.get('/routes', authMiddleware, async (req: any, res) => {
 
 // Create transport route
 router.post('/routes', authMiddleware, requirePermission('transport.create'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       name,
@@ -133,6 +133,7 @@ router.post('/routes', authMiddleware, requirePermission('transport.create'), as
 
 // Get all vehicles
 router.get('/vehicles', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { page = 1, limit = 20, search, type } = req.query;
     
@@ -194,6 +195,7 @@ router.get('/vehicles', authMiddleware, async (req: any, res) => {
 
 // Create vehicle
 router.post('/vehicles', authMiddleware, requirePermission('transport.create'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       vehicleNumber,
@@ -235,6 +237,7 @@ router.post('/vehicles', authMiddleware, requirePermission('transport.create'), 
 
 // Assign student to transport
 router.post('/assignments', authMiddleware, requirePermission('transport.assign'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       studentId,
@@ -308,6 +311,7 @@ router.post('/assignments', authMiddleware, requirePermission('transport.assign'
 
 // Get student transport assignments
 router.get('/my-transport', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     let studentId;
     
@@ -386,6 +390,7 @@ router.get('/my-transport', authMiddleware, async (req: any, res) => {
 
 // Get route assignments (for drivers/admin)
 router.get('/routes/:id/assignments', authMiddleware, requirePermission('transport.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { academicYear } = req.query;
     
@@ -432,6 +437,7 @@ router.get('/routes/:id/assignments', authMiddleware, requirePermission('transpo
 
 // Transport statistics
 router.get('/stats', authMiddleware, requirePermission('transport.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const [
       totalRoutes,

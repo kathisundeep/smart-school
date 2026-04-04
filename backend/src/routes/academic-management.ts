@@ -1,10 +1,8 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
 import { body, validationResult } from 'express-validator';
 import { authenticateUser, checkPermission } from '../middleware/auth.multitenant';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // ============================================
 // ACADEMIC YEAR MANAGEMENT
@@ -12,6 +10,7 @@ const prisma = new PrismaClient();
 
 // Get all academic years
 router.get('/academic-years', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const academicYears = await prisma.academicYear.findMany({
       where: { schoolId: req.user.schoolId },
@@ -32,6 +31,7 @@ router.post('/academic-years', [
   body('startDate').isISO8601(),
   body('endDate').isISO8601()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -73,6 +73,7 @@ router.post('/academic-years/:id/set-current', [
   authenticateUser,
   checkPermission('academic.manage')
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
 
   try {
@@ -106,6 +107,7 @@ router.post('/academic-years/:id/set-current', [
 
 // Get all classes
 router.get('/classes', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { academicYearId } = req.query;
 
   try {
@@ -146,6 +148,7 @@ router.post('/classes', [
   body('academicYearId').isInt(),
   body('order').isInt()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -189,6 +192,7 @@ router.post('/classes', [
 
 // Get all sections
 router.get('/sections', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const sections = await prisma.section.findMany({
       where: { schoolId: req.user.schoolId },
@@ -207,6 +211,7 @@ router.post('/sections', [
   checkPermission('academic.manage'),
   body('name').notEmpty()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -252,6 +257,7 @@ router.post('/class-sections', [
   body('sectionId').isInt(),
   body('maxStrength').optional().isInt()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -294,6 +300,7 @@ router.post('/class-sections', [
 
 // Get class-sections with details
 router.get('/class-sections', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { classId, includeStudents } = req.query;
 
   try {
@@ -349,6 +356,7 @@ router.get('/class-sections', authenticateUser, async (req, res) => {
 
 // Get subjects for a class
 router.get('/classes/:classId/subjects', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { classId } = req.params;
 
   try {
@@ -375,6 +383,7 @@ router.post('/subjects', [
   body('code').notEmpty(),
   body('type').isIn(['mandatory', 'optional'])
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -418,6 +427,7 @@ router.post('/subjects', [
 
 // Get teacher assignments
 router.get('/teacher-assignments', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { teacherId, classSectionId } = req.query;
 
   try {
@@ -470,6 +480,7 @@ router.post('/teacher-assignments', [
   body('subjectId').optional().isInt(),
   body('isClassTeacher').optional().isBoolean()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -543,6 +554,7 @@ router.delete('/teacher-assignments/:id', [
   authenticateUser,
   checkPermission('teachers.manage')
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
 
   try {

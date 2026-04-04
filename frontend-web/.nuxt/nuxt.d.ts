@@ -5,7 +5,6 @@
 /// <reference types="@nuxtjs/color-mode" />
 /// <reference types="@vueuse/nuxt" />
 /// <reference types="@nuxtjs/google-fonts" />
-/// <reference types="@nuxt/telemetry" />
 /// <reference types="nuxt" />
 /// <reference path="types/plugins.d.ts" />
 /// <reference path="types/vue-shim.d.ts" />

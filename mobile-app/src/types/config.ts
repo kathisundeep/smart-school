@@ -50,10 +50,10 @@ export interface SchoolConfig {
   theme?: ThemeConfig;
 }
 
-export type UserRole = 'student' | 'parent' | 'teacher' | 'management' | 'admin' | 'super_admin';
+export type UserRole = 'student' | 'parent' | 'teacher' | 'management' | 'admin' | 'super_admin' | 'principal' | 'vendor' | 'transport';
 
 export interface User {
-  id: number;
+  id: string | number;
   email: string;
   name: string;
   role: UserRole;
@@ -61,6 +61,15 @@ export interface User {
   tenantId?: number;
   profilePicture?: string;
   preferredLanguage?: string;
+  avatar?: string;
+  lastLogin?: string;
+  isActive?: boolean;
+  grade?: string;
+  section?: string;
+  children?: string[];
+  subject?: string;
+  classes?: string[];
+  position?: string;
 }
 
 export interface ModuleItem {

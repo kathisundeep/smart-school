@@ -26,13 +26,9 @@ export default function Index() {
 
   // Redirect based on authentication status
   if (!isAuthenticated) {
-    return <Redirect href="/login" />;
+    return <Redirect href="/(auth)/login" />;
   }
 
-  // Redirect to role-specific dashboard
-  const dashboardRoute = user?.role === 'super_admin' 
-    ? '/super-admin/dashboard'
-    : `/${user?.role}/dashboard`;
-    
-  return <Redirect href={dashboardRoute} />;
+  // Redirect to main dashboard (role-based content is handled within the dashboard)
+  return <Redirect href="/(tabs)/dashboard" />;
 }

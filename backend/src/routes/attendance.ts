@@ -1,12 +1,12 @@
 import { Router } from 'express';
-import { PrismaClient, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { authenticate, requirePermission, AuthRequest } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get attendance sessions for a class
 router.get('/sessions', authenticate, requirePermission('attendance.view'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { classId, date, status, page = 1, limit = 20 } = req.query;
     const skip = (Number(page) - 1) * Number(limit);
@@ -71,6 +71,7 @@ router.get('/sessions', authenticate, requirePermission('attendance.view'), asyn
 
 // Create new attendance session
 router.post('/sessions', authenticate, requirePermission('attendance.create'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { classId, date } = req.body;
     const userId = req.user!.id;
@@ -144,6 +145,7 @@ router.post('/sessions', authenticate, requirePermission('attendance.create'), a
 
 // Get attendance session details
 router.get('/sessions/:id', authenticate, requirePermission('attendance.view'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const session = await prisma.attendanceSession.findUnique({
       where: { id: Number(req.params.id) },
@@ -195,6 +197,7 @@ router.get('/sessions/:id', authenticate, requirePermission('attendance.view'), 
 
 // Update attendance record
 router.put('/records/:id', authenticate, requirePermission('attendance.update'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { status, remarks, timeIn } = req.body;
 
@@ -250,6 +253,7 @@ router.put('/records/:id', authenticate, requirePermission('attendance.update'),
 
 // Bulk update attendance records
 router.put('/sessions/:id/bulk-update', authenticate, requirePermission('attendance.update'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const sessionId = Number(req.params.id);
     const { records } = req.body; // Array of { recordId, status, remarks, timeIn }
@@ -297,6 +301,7 @@ router.put('/sessions/:id/bulk-update', authenticate, requirePermission('attenda
 
 // Complete attendance session
 router.put('/sessions/:id/complete', authenticate, requirePermission('attendance.update'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const session = await prisma.attendanceSession.update({
       where: { id: Number(req.params.id) },
@@ -314,6 +319,7 @@ router.put('/sessions/:id/complete', authenticate, requirePermission('attendance
 
 // Get student attendance report
 router.get('/students/:studentId/report', authenticate, requirePermission('attendance.view'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const studentId = Number(req.params.studentId);
     const { startDate, endDate } = req.query;
@@ -367,6 +373,7 @@ router.get('/students/:studentId/report', authenticate, requirePermission('atten
 
 // Get class attendance report
 router.get('/classes/:classId/report', authenticate, requirePermission('attendance.view'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const classId = Number(req.params.classId);
     const { month, year } = req.query;

@@ -1,12 +1,11 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authenticate, AuthRequest } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get parent's children
 router.get('/children', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const userId = req.user!.id;
 
@@ -47,6 +46,7 @@ router.get('/children', authenticate, async (req: AuthRequest, res) => {
 
 // Get child's attendance
 router.get('/children/:studentId/attendance', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const studentId = Number(req.params.studentId);
     const { month, year } = req.query;
@@ -119,6 +119,7 @@ router.get('/children/:studentId/attendance', authenticate, async (req: AuthRequ
 
 // Get child's fees
 router.get('/children/:studentId/fees', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const studentId = Number(req.params.studentId);
     const { academicYear } = req.query;
@@ -212,6 +213,7 @@ router.get('/children/:studentId/fees', authenticate, async (req: AuthRequest, r
 
 // Get child's homework
 router.get('/children/:studentId/homework', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const studentId = Number(req.params.studentId);
     const { status, subject } = req.query;
@@ -251,6 +253,7 @@ router.get('/children/:studentId/homework', authenticate, async (req: AuthReques
 
 // Get child's exam results
 router.get('/children/:studentId/results', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const studentId = Number(req.params.studentId);
 
@@ -287,6 +290,7 @@ router.get('/children/:studentId/results', authenticate, async (req: AuthRequest
 
 // Get child's teachers
 router.get('/children/:studentId/teachers', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const studentId = Number(req.params.studentId);
 
@@ -331,6 +335,7 @@ router.get('/children/:studentId/teachers', authenticate, async (req: AuthReques
 
 // Get notifications
 router.get('/notifications', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { isRead, page = 1, limit = 20 } = req.query;
     const skip = (Number(page) - 1) * Number(limit);
@@ -370,6 +375,7 @@ router.get('/notifications', authenticate, async (req: AuthRequest, res) => {
 
 // Mark notification as read
 router.put('/notifications/:id/read', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const notification = await prisma.notification.update({
       where: {
@@ -390,6 +396,7 @@ router.put('/notifications/:id/read', authenticate, async (req: AuthRequest, res
 
 // Send message to teacher
 router.post('/messages', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { recipientId, subject, message, studentId } = req.body;
 
@@ -425,6 +432,7 @@ router.post('/messages', authenticate, async (req: AuthRequest, res) => {
 
 // Get school announcements
 router.get('/announcements', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const announcements = await prisma.noticeBoard.findMany({
       orderBy: { id: 'desc' },
@@ -447,6 +455,7 @@ router.get('/announcements', authenticate, async (req: AuthRequest, res) => {
 
 // Get parent dashboard summary
 router.get('/dashboard', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     // Get all children
     const children = await prisma.parentStudentMapping.findMany({

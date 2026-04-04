@@ -31,7 +31,15 @@
       "digital_content": "Digital Content",
       "support": "Support",
       "calendar": "Calendar",
-      "online_classes": "Online Classes"
+      "online_classes": "Online Classes",
+      "messages": "Messages",
+      "exam_timetable": "Exam Timetable",
+      "appointments": "Appointments",
+      "hostel": "Hostel",
+      "discipline": "Discipline",
+      "teacher_hub": "Teacher Hub",
+      "classwork": "Classwork",
+      "progress_report": "Progress Report"
     },
     "hi": {
       "attendance": "उपस्थिति",
@@ -43,7 +51,10 @@
       "notifications": "सूचनाएं",
       "profile": "प्रोफाइल",
       "settings": "सेटिंग्स",
-      "dashboard": "डैशबोर्ड"
+      "dashboard": "डैशबोर्ड",
+      "hostel": "छात्रावास",
+      "discipline": "अनुशासन",
+      "teacher_hub": "शिक्षक हब"
     },
     "te": {
       "attendance": "హాజరు",
@@ -55,35 +66,47 @@
       "notifications": "నోటిఫికేషన్లు",
       "profile": "ప్రొఫైల్",
       "settings": "సెట్టింగులు",
-      "dashboard": "డాష్‌బోర్డ్"
+      "dashboard": "డాష్‌బోర్డ్",
+      "hostel": "హాస్టల్",
+      "discipline": "క్రమశిక్షణ",
+      "teacher_hub": "టీచర్ హబ్"
     }
   },
   "modules": {
     "enabled": [
-      "attendance", 
-      "assignments", 
-      "homework", 
-      "timetable", 
-      "fees", 
-      "transport", 
-      "notifications", 
-      "profile", 
-      "settings", 
-      "exams", 
-      "results", 
-      "library", 
+      "dashboard",
+      "attendance",
+      "assignments",
+      "homework",
+      "timetable",
+      "fees",
+      "transport",
+      "notifications",
+      "profile",
+      "settings",
+      "exams",
+      "results",
+      "library",
       "events",
       "leave_request",
       "circular",
       "digital_content",
       "support",
       "calendar",
-      "online_classes"
+      "online_classes",
+      "appointments",
+      "messages",
+      "hostel",
+      "discipline",
+      "teacher_hub",
+      "announcements",
+      "progress_report"
     ],
     "rolePermissions": {
       "student": [
+        "dashboard.view",
         "attendance.view",
-        "assignments.view", 
+        "assignments.view",
         "homework.view",
         "homework.submit",
         "timetable.view",
@@ -98,9 +121,10 @@
         "profile.edit"
       ],
       "parent": [
+        "dashboard.view",
         "attendance.view",
         "assignments.view",
-        "homework.view", 
+        "homework.view",
         "fees.view",
         "fees.pay",
         "transport.view",
@@ -109,10 +133,19 @@
         "leave_request.create",
         "circular.view",
         "results.view",
+        "digital_content.view",
+        "appointments.view",
+        "appointments.create",
+        "support.view",
+        "support.create",
+        "messages.view",
         "profile.view",
-        "notifications.view"
+        "notifications.view",
+        "hostel.view",
+        "discipline.view"
       ],
       "teacher": [
+        "dashboard.view",
         "attendance.mark",
         "attendance.view",
         "assignments.create",
@@ -124,9 +157,15 @@
         "leave_request.create",
         "circular.view",
         "timetable.view",
-        "notifications.send"
+        "notifications.send",
+        "discipline.manage",
+        "teacher_hub.view",
+        "messages.view",
+        "profile.view",
+        "support.view"
       ],
       "management": [
+        "dashboard.view",
         "attendance.manage",
         "assignments.manage",
         "fees.manage",
@@ -139,7 +178,12 @@
         "timetable.edit",
         "leave_request.approve",
         "exams.schedule",
-        "results.publish"
+        "results.publish",
+        "hostel.manage",
+        "discipline.manage",
+        "messages.view",
+        "profile.view",
+        "support.view"
       ],
       "admin": [
         "*.manage",
@@ -153,24 +197,73 @@
         "schools.create",
         "schools.manage",
         "system.configure"
+      ],
+      "principal": [
+        "dashboard.view",
+        "attendance.manage",
+        "assignments.manage",
+        "fees.manage",
+        "transport.manage",
+        "events.create",
+        "events.edit",
+        "circular.create",
+        "announcements.create",
+        "timetable.create",
+        "timetable.edit",
+        "leave_request.approve",
+        "exams.schedule",
+        "results.publish",
+        "support.view",
+        "notifications.send",
+        "profile.view",
+        "profile.edit",
+        "hostel.manage",
+        "discipline.manage",
+        "teacher_hub.view"
+      ],
+      "vendor": [
+        "dashboard.view",
+        "fees.view",
+        "transport.view",
+        "support.view",
+        "support.create",
+        "notifications.view",
+        "profile.view",
+        "profile.edit"
       ]
     },
     "moduleOrder": {
       "student": [
-        "dashboard", "attendance", "homework", "timetable", 
-        "exams", "results", "library", "events", "profile"
+        "dashboard", "attendance", "assignments", "homework", "timetable",
+        "results", "digital_content", "notifications", "profile"
       ],
       "parent": [
-        "dashboard", "attendance", "fees", "homework", 
-        "transport", "events", "notifications", "profile"
+        "dashboard", "attendance", "fees", "homework", "assignments",
+        "transport", "events", "results", "timetable",
+        "leave_request", "hostel", "discipline", "digital_content",
+        "appointments", "messages", "support", "notifications", "profile"
       ],
       "teacher": [
-        "dashboard", "attendance", "assignments", "homework", 
-        "exams", "timetable", "leave_request", "profile"
+        "dashboard", "attendance", "assignments", "homework",
+        "timetable", "results", "leave_request", "discipline",
+        "teacher_hub", "messages", "support", "announcements",
+        "notifications", "profile"
       ],
       "management": [
-        "dashboard", "attendance", "fees", "transport", 
-        "events", "circular", "timetable", "exams", "settings"
+        "dashboard", "attendance", "fees", "transport",
+        "events", "results", "timetable", "assignments",
+        "hostel", "discipline", "announcements", "messages",
+        "support", "notifications", "profile"
+      ],
+      "principal": [
+        "dashboard", "attendance", "fees", "transport",
+        "events", "results", "timetable", "assignments",
+        "leave_request", "hostel", "discipline", "teacher_hub",
+        "announcements", "messages", "support", "notifications", "profile"
+      ],
+      "vendor": [
+        "dashboard", "fees", "transport", "support",
+        "notifications", "profile"
       ]
     }
   },

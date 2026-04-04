@@ -3,12 +3,79 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite" // for demo, later use "postgresql" or "mysql"
-  url      = "file:./dev.db"
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
+
+// ============================================
+// MULTI-TENANT MODELS
+// ============================================
+
+model SuperAdmin {
+  id             Int      @id @default(autoincrement())
+  email          String   @unique
+  password       String
+  name           String
+  phone          String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Tenant {
+  id               Int      @id @default(autoincrement())
+  code             String   @unique
+  name             String
+  email            String?
+  phone            String?
+  address          String?
+  logo             String?
+  subscriptionPlan String   @default("basic")
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  users      User[]
+  auditLogs  AuditLog[]
+}
+
+model UserSession {
+  id             String   @id @default(cuid())
+  userId         Int
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token          String   @unique
+  refreshToken   String?  @unique
+  device         String?
+  ipAddress      String?
+  lastActivityAt DateTime @default(now())
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  tenantId  Int
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+}
+
+// ============================================
+// USER & ROLE MODELS
+// ============================================
 
 model User {
   id                Int      @id @default(autoincrement())
+  tenantId          Int?
+  tenant            Tenant?  @relation(fields: [tenantId], references: [id])
+  schoolId          Int?
+  school            School?  @relation(fields: [schoolId], references: [id])
   email             String   @unique
   username          String?  @unique
   password          String
@@ -20,13 +87,20 @@ model User {
   roleId            Int
   profilePicture    String?
   isActive          Boolean  @default(true)
+  lastLoginAt       DateTime?
+  lastLoginIp       String?
   createdAt         DateTime @default(now())
-  updatedAt         DateTime @default(now()) @updatedAt
+  updatedAt         DateTime @updatedAt
 
   notifications      Notification[]
+  sessions           UserSession[]
+  auditLogs          AuditLog[]
   studentProfile     StudentProfile?
   teacherProfile     TeacherProfile?
   staffProfile       StaffProfile?
+  parentProfile      ParentProfile?
+  vendorProfile      VendorProfile?
+  managementProfile  ManagementProfile?
   createdEnquiries   Enquiry[]              @relation("CreatedEnquiries")
   assignedEnquiries  Enquiry[]              @relation("AssignedEnquiries")
   applications       Application[]          @relation("ApplicationsCreated")
@@ -69,6 +143,7 @@ model User {
 model Role {
   id          Int              @id @default(autoincrement())
   name        String           @unique
+  code        String?
   description String?
   permissions RolePermission[]
   users       User[]
@@ -100,7 +175,9 @@ model School {
   applications  Application[]
   branches      Branch[]
   feeCategories FeeCategory[]
-  events        Event[]
+  events           Event[]
+  users            User[]
+  teacherProfiles  TeacherProfile[]
 }
 
 model Class {
@@ -123,11 +200,13 @@ model Class {
 }
 
 model StudentProfile {
-  id      Int   @id @default(autoincrement())
-  userId  Int   @unique
-  user    User  @relation(fields: [userId], references: [id])
-  classId Int
-  class   Class @relation(fields: [classId], references: [id])
+  id           Int     @id @default(autoincrement())
+  userId       Int     @unique
+  user         User    @relation(fields: [userId], references: [id])
+  schoolId     Int?
+  admissionNo  String?
+  classId      Int
+  class        Class   @relation(fields: [classId], references: [id])
 
   attendance           Attendance[]
   results              ExamResult[]
@@ -145,11 +224,14 @@ model StudentProfile {
 }
 
 model TeacherProfile {
-  id      Int    @id @default(autoincrement())
-  userId  Int    @unique
-  user    User   @relation(fields: [userId], references: [id])
-  classId Int?
-  class   Class? @relation(fields: [classId], references: [id])
+  id         Int    @id @default(autoincrement())
+  userId     Int    @unique
+  user       User   @relation(fields: [userId], references: [id])
+  schoolId   Int?
+  school     School? @relation(fields: [schoolId], references: [id])
+  employeeId String?
+  classId    Int?
+  class      Class? @relation(fields: [classId], references: [id])
 
   timetableSlots TimetableSlot[]
 }
@@ -426,6 +508,36 @@ model StaffProfile {
 
   attendances StaffAttendance[]
   leaves      LeaveRequest[]
+}
+
+model ParentProfile {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  occupation String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model VendorProfile {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName String?
+  vendorType  String?
+  isVerified  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ManagementProfile {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  designation String?
+  department  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 // Role-based Access Control

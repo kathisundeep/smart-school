@@ -1215,15 +1215,15 @@ const plugins = [
 const assets = {
   "/index.mjs": {
     "type": "text/javascript; charset=utf-8",
-    "etag": "\"110af-wE3oeEWd8l46ZX2W42sRR6lj7Cc\"",
-    "mtime": "2025-09-12T10:45:58.212Z",
+    "etag": "\"110af-cE87SQFCJmgEpgiIHheI9c0fRmY\"",
+    "mtime": "2025-11-22T07:05:35.953Z",
     "size": 69807,
     "path": "index.mjs"
   },
   "/index.mjs.map": {
     "type": "application/json",
     "etag": "\"3c11c-XGpsJ2MNvQFYLivGujot3PNaJ8s\"",
-    "mtime": "2025-09-12T10:45:58.212Z",
+    "mtime": "2025-11-22T07:05:35.953Z",
     "size": 246044,
     "path": "index.mjs.map"
   }

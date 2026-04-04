@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/master-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("MASTER_DATABASE_URL")
+}
+
+// ============================================
+// MASTER DB: Tenant Registry + Super Admin
+// ============================================
+
+model SuperAdmin {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  phone     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Tenant {
+  id               Int      @id @default(autoincrement())
+  code             String   @unique       // SCH001, SCH002, etc.
+  name             String                 // School name
+  email            String?
+  phone            String?
+  address          String?
+  city             String?
+  state            String?
+  logo             String?
+
+  // Database connection details for this school
+  dbHost           String   @default("localhost")
+  dbPort           Int      @default(5432)
+  dbName           String                 // e.g. "school_sch001"
+  dbUser           String   @default("sundeep.kathi")
+  dbPassword       String?
+
+  // Subscription
+  subscriptionPlan String   @default("basic") // basic, premium, enterprise
+  subscriptionStart DateTime @default(now())
+  subscriptionEnd  DateTime?
+
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}

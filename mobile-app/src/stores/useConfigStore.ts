@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { SchoolConfig, ModuleItem, UserRole } from '@/types/config';
 import { configManager } from '@/config/ConfigManager';
-import { webStorage } from '@/utils/storage.web';
+import { storage } from '@/utils/storage';
 
 interface ConfigState {
   config: SchoolConfig | null;
@@ -79,7 +79,7 @@ export const useConfigStore = create<ConfigState & ConfigActions>()(
     }),
     {
       name: 'config-storage',
-      storage: createJSONStorage(() => webStorage),
+      storage: createJSONStorage(() => storage),
       partialize: (state) => ({ 
         currentLanguage: state.currentLanguage,
         isDarkMode: state.isDarkMode 

@@ -1,0 +1,178 @@
+{
+  "branding": {
+    "schoolName": "Demo High School - Main Campus",
+    "logo": "https://example.com/logos/demo-school-logo.png",
+    "primaryColor": "#2563eb",
+    "secondaryColor": "#dc2626",
+    "accentColor": "#059669",
+    "backgroundColor": "#f1f5f9",
+    "textColor": "#0f172a",
+    "cardColor": "#ffffff"
+  },
+  "labels": {
+    "en": {
+      "attendance": "Attendance",
+      "assignments": "Assignments",
+      "homework": "Homework", 
+      "timetable": "Time Table",
+      "fees": "Fees",
+      "transport": "Transport",
+      "notifications": "Notifications",
+      "profile": "Profile",
+      "settings": "Settings",
+      "dashboard": "Dashboard",
+      "exams": "Exam Timetable",
+      "results": "Results",
+      "library": "Library",
+      "events": "Events",
+      "leave_request": "Leave Application",
+      "circular": "Circulars",
+      "announcements": "Announcements",
+      "digital_content": "Digital Content",
+      "support": "Support",
+      "messages": "Messages",
+      "calendar": "Calendar",
+      "online_classes": "Online Classes",
+      "classwork": "Classwork",
+      "discipline": "Discipline",
+      "products": "Products",
+      "appointments": "Appointments",
+      "progress_report": "Progress Report",
+      "online_exams": "Online Exams",
+      "menu": "Menu",
+      "day_care": "Day Care",
+      "showcase": "Showcase",
+      "social_media": "Social Media",
+      "absenteeism": "Absenteeism",
+      "hostel": "Hostel",
+      "teacher_hub": "Teacher Hub"
+    }
+  },
+  "modules": {
+    "enabled": [
+      "dashboard",
+      "attendance",
+      "assignments",
+      "homework",
+      "timetable",
+      "fees",
+      "transport",
+      "notifications",
+      "profile",
+      "settings",
+      "exams",
+      "results",
+      "library",
+      "events",
+      "leave_request",
+      "circular",
+      "digital_content",
+      "support",
+      "calendar",
+      "online_classes",
+      "classwork",
+      "discipline",
+      "products",
+      "appointments",
+      "progress_report",
+      "online_exams",
+      "menu",
+      "day_care",
+      "showcase",
+      "social_media",
+      "messages",
+      "hostel",
+      "teacher_hub",
+      "announcements"
+    ],
+    "moduleOrder": {
+      "student": [
+        "assignments", "timetable", "support", "classwork", 
+        "exam_timetable", "circular", "discipline", "profile", 
+        "products", "calendar", "online_classes", "attendance",
+        "settings", "transport", "appointments", "fees",
+        "digital_content", "homework", "progress_report", 
+        "online_exams", "notifications", "menu", "day_care", 
+        "showcase", "social_media"
+      ],
+      "parent": [
+        "dashboard", "attendance", "fees", "homework", "assignments",
+        "transport", "events", "results", "timetable",
+        "leave_request", "hostel", "discipline", "digital_content",
+        "appointments", "messages", "support", "notifications", "profile"
+      ],
+      "student": [
+        "dashboard", "assignments", "timetable", "results", "attendance",
+        "digital_content", "notifications", "profile"
+      ],
+      "teacher": [
+        "dashboard", "attendance", "assignments", "results",
+        "timetable", "leave_request", "discipline", "teacher_hub",
+        "messages", "announcements", "support", "notifications", "profile"
+      ],
+      "management": [
+        "dashboard", "attendance", "fees", "results", "events",
+        "transport", "timetable", "hostel", "discipline",
+        "announcements", "messages", "support", "notifications", "profile"
+      ],
+      "admin": [
+        "dashboard", "attendance", "fees", "results", "events",
+        "transport", "timetable", "hostel", "discipline",
+        "announcements", "messages", "support", "notifications", "profile"
+      ],
+      "principal": [
+        "dashboard", "attendance", "fees", "results", "events",
+        "transport", "timetable", "assignments", "leave_request",
+        "hostel", "discipline", "teacher_hub", "announcements",
+        "messages", "support", "notifications", "profile"
+      ],
+      "vendor": [
+        "dashboard", "fees", "transport", "support",
+        "notifications", "profile"
+      ]
+    },
+    "rolePermissions": {
+      "student": [
+        "dashboard.view", "attendance.view", "assignments.view",
+        "homework.view", "timetable.view", "results.view",
+        "digital_content.view", "notifications.view", "profile.view"
+      ],
+      "parent": [
+        "dashboard.view", "attendance.view", "fees.view", "fees.pay",
+        "homework.view", "transport.view", "events.view",
+        "results.view", "timetable.view", "leave_request.create",
+        "digital_content.view", "appointments.view", "appointments.create",
+        "support.view", "support.create", "messages.view", "notifications.view", "profile.view"
+      ],
+      "teacher": [
+        "dashboard.view", "attendance.*", "assignments.*",
+        "classwork.*", "results.view", "timetable.view",
+        "leave_request.create", "messages.view", "profile.view",
+        "discipline.manage", "teacher_hub.view", "support.view",
+        "announcements.create", "notifications.send"
+      ],
+      "management": [
+        "*.*"
+      ],
+      "admin": [
+        "*.*"
+      ],
+      "super_admin": [
+        "*.*"
+      ],
+      "principal": [
+        "*.*"
+      ],
+      "vendor": [
+        "dashboard.view",
+        "fees.view",
+        "transport.view",
+        "support.view",
+        "support.create",
+        "notifications.view",
+        "profile.view",
+        "profile.edit"
+      ]
+    }
+  }
+}

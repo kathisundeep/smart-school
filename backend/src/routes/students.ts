@@ -1,13 +1,12 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all students
 router.get('/', authMiddleware, requirePermission('student.read'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { classId, page = 1, limit = 20, search } = req.query;
     
@@ -74,6 +73,7 @@ router.get('/', authMiddleware, requirePermission('student.read'), async (req: a
 
 // Get single student
 router.get('/:id', authMiddleware, requirePermission('student.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const student = await prisma.studentProfile.findUnique({
       where: { id: Number(req.params.id) },
@@ -130,6 +130,7 @@ router.get('/:id', authMiddleware, requirePermission('student.read'), async (req
 
 // Create student from approved application
 router.post('/from-application/:applicationId', authMiddleware, requirePermission('student.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const application = await prisma.application.findUnique({
       where: { id: Number(req.params.applicationId) },
@@ -286,6 +287,7 @@ router.post('/from-application/:applicationId', authMiddleware, requirePermissio
 
 // Update student
 router.put('/:id', authMiddleware, requirePermission('student.update'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { userData, profileData } = req.body;
     
@@ -340,6 +342,7 @@ router.put('/:id', authMiddleware, requirePermission('student.update'), async (r
 
 // Student attendance summary
 router.get('/:id/attendance-summary', authMiddleware, requirePermission('student.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { startDate, endDate } = req.query;
     
@@ -389,6 +392,7 @@ router.get('/:id/attendance-summary', authMiddleware, requirePermission('student
 
 // Student fee summary
 router.get('/:id/fee-summary', authMiddleware, requirePermission('student.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const student = await prisma.studentProfile.findUnique({
       where: { id: Number(req.params.id) },

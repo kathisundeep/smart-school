@@ -1,12 +1,11 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authenticate, requirePermission, AuthRequest } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get fee categories
 router.get('/categories', authenticate, requirePermission('fee.view'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { schoolId, type, isActive } = req.query;
     
@@ -36,6 +35,7 @@ router.get('/categories', authenticate, requirePermission('fee.view'), async (re
 
 // Create fee category
 router.post('/categories', authenticate, requirePermission('fee.create'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { name, description, type, schoolId } = req.body;
 
@@ -57,6 +57,7 @@ router.post('/categories', authenticate, requirePermission('fee.create'), async 
 
 // Get fee structures
 router.get('/structures', authenticate, requirePermission('fee.view'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { classId, categoryId, academicYear, page = 1, limit = 20 } = req.query;
     const skip = (Number(page) - 1) * Number(limit);
@@ -103,6 +104,7 @@ router.get('/structures', authenticate, requirePermission('fee.view'), async (re
 
 // Create fee structure
 router.post('/structures', authenticate, requirePermission('fee.create'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { categoryId, amount, dueDate, classId, academicYear } = req.body;
 
@@ -129,6 +131,7 @@ router.post('/structures', authenticate, requirePermission('fee.create'), async 
 
 // Get student fee summary
 router.get('/students/:studentId/summary', authenticate, requirePermission('fee.view'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const studentId = Number(req.params.studentId);
     const { academicYear } = req.query;
@@ -249,6 +252,7 @@ router.get('/students/:studentId/summary', authenticate, requirePermission('fee.
 
 // Record fee payment
 router.post('/payments', authenticate, requirePermission('fee.create'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { studentId, amount, paymentMethod, transactionId, remarks, paymentDetails } = req.body;
     const collectedById = req.user!.id;
@@ -328,6 +332,7 @@ router.post('/payments', authenticate, requirePermission('fee.create'), async (r
 
 // Get payment receipt
 router.get('/payments/:id/receipt', authenticate, requirePermission('fee.view'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const payment = await prisma.feePayment.findUnique({
       where: { id: Number(req.params.id) },
@@ -378,6 +383,7 @@ router.get('/payments/:id/receipt', authenticate, requirePermission('fee.view'),
 
 // Send fee reminder
 router.post('/reminders', authenticate, requirePermission('fee.create'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { studentIds, type, channel, message } = req.body;
 
@@ -438,6 +444,7 @@ router.post('/reminders', authenticate, requirePermission('fee.create'), async (
 
 // Get fee discounts
 router.get('/discounts', authenticate, requirePermission('fee.view'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { isActive } = req.query;
     
@@ -465,6 +472,7 @@ router.get('/discounts', authenticate, requirePermission('fee.view'), async (req
 
 // Create fee discount
 router.post('/discounts', authenticate, requirePermission('fee.create'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { name, type, value, criteria } = req.body;
 
@@ -486,6 +494,7 @@ router.post('/discounts', authenticate, requirePermission('fee.create'), async (
 
 // Apply discount to student
 router.post('/students/:studentId/discounts', authenticate, requirePermission('fee.update'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const studentId = Number(req.params.studentId);
     const { discountId, validFrom, validTill, reason } = req.body;
@@ -531,6 +540,7 @@ router.post('/students/:studentId/discounts', authenticate, requirePermission('f
 
 // Get fee reports
 router.get('/reports/collection', authenticate, requirePermission('fee.view'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { startDate, endDate, classId, paymentMethod } = req.query;
 

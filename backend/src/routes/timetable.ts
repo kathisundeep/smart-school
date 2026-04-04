@@ -1,12 +1,11 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get timetable
 router.get('/', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { classId, teacherId, day, week, view = 'week' } = req.query;
     
@@ -145,6 +144,7 @@ router.get('/', authMiddleware, async (req: any, res) => {
 
 // Get single timetable slot
 router.get('/slots/:id', authMiddleware, async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const slot = await prisma.timetableSlot.findUnique({
       where: { id: Number(req.params.id) },
@@ -180,6 +180,7 @@ router.get('/slots/:id', authMiddleware, async (req, res) => {
 
 // Create timetable slot
 router.post('/slots', authMiddleware, requirePermission('timetable.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       classId,
@@ -215,7 +216,7 @@ router.post('/slots', authMiddleware, requirePermission('timetable.create'), asy
       dayOfWeek: Number(dayOfWeek),
       startTime,
       endTime
-    });
+    }, prisma);
     
     if (conflicts.length > 0) {
       return res.status(400).json({ 
@@ -268,6 +269,7 @@ router.post('/slots', authMiddleware, requirePermission('timetable.create'), asy
 
 // Update timetable slot
 router.put('/slots/:id', authMiddleware, requirePermission('timetable.update'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const slot = await prisma.timetableSlot.findUnique({
       where: { id: Number(req.params.id) }
@@ -297,7 +299,7 @@ router.put('/slots/:id', authMiddleware, requirePermission('timetable.update'), 
         startTime: startTime || slot.startTime,
         endTime: endTime || slot.endTime,
         excludeSlotId: Number(req.params.id)
-      });
+      }, prisma);
       
       if (conflicts.length > 0) {
         return res.status(400).json({ 
@@ -350,6 +352,7 @@ router.put('/slots/:id', authMiddleware, requirePermission('timetable.update'), 
 
 // Delete timetable slot
 router.delete('/slots/:id', authMiddleware, requirePermission('timetable.delete'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const slot = await prisma.timetableSlot.findUnique({
       where: { id: Number(req.params.id) }
@@ -372,6 +375,7 @@ router.delete('/slots/:id', authMiddleware, requirePermission('timetable.delete'
 
 // Bulk create/update timetable
 router.post('/bulk', authMiddleware, requirePermission('timetable.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { classId, slots, clearExisting = false } = req.body;
     
@@ -448,6 +452,7 @@ router.post('/bulk', authMiddleware, requirePermission('timetable.create'), asyn
 
 // Copy timetable from another class
 router.post('/copy', authMiddleware, requirePermission('timetable.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { sourceClassId, targetClassId, adjustTeachers = false } = req.body;
     
@@ -511,6 +516,7 @@ router.post('/copy', authMiddleware, requirePermission('timetable.create'), asyn
 
 // Get period timings
 router.get('/periods', authMiddleware, async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const periods = await prisma.periodTiming.findMany({
       orderBy: { startTime: 'asc' }
@@ -525,6 +531,7 @@ router.get('/periods', authMiddleware, async (req, res) => {
 
 // Create/Update period timings
 router.post('/periods', authMiddleware, requirePermission('timetable.admin'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { periods } = req.body;
     
@@ -564,6 +571,7 @@ router.post('/periods', authMiddleware, requirePermission('timetable.admin'), as
 
 // Get teacher workload
 router.get('/workload/:teacherId', authMiddleware, requirePermission('timetable.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const teacher = await prisma.teacherProfile.findUnique({
       where: { id: Number(req.params.teacherId) },
@@ -653,7 +661,7 @@ async function checkTimetableConflicts(params: {
   startTime: string;
   endTime: string;
   excludeSlotId?: number;
-}, tx: any = prisma) {
+}, tx: any) {
   const conflicts = [];
   
   // Check class conflicts

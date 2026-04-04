@@ -1,12 +1,10 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs/promises';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Configure multer for homework attachments
 const storage = multer.diskStorage({
@@ -41,6 +39,7 @@ const upload = multer({
 
 // Get all homework assignments
 router.get('/', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { 
       page = 1, 
@@ -179,6 +178,7 @@ router.get('/', authMiddleware, async (req: any, res) => {
 
 // Get single homework with submissions
 router.get('/:id', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const homework = await prisma.homework.findUnique({
       where: { id: Number(req.params.id) },
@@ -250,6 +250,7 @@ router.get('/:id', authMiddleware, async (req: any, res) => {
 
 // Create homework assignment
 router.post('/', authMiddleware, requirePermission('homework.create'), upload.array('attachments', 5), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       title,
@@ -355,6 +356,7 @@ router.post('/', authMiddleware, requirePermission('homework.create'), upload.ar
 
 // Update homework
 router.put('/:id', authMiddleware, requirePermission('homework.update'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const homework = await prisma.homework.findUnique({
       where: { id: Number(req.params.id) }
@@ -406,6 +408,7 @@ router.put('/:id', authMiddleware, requirePermission('homework.update'), async (
 
 // Submit homework (student)
 router.post('/:id/submit', authMiddleware, upload.array('attachments', 5), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { content, notes } = req.body;
     
@@ -516,6 +519,7 @@ router.post('/:id/submit', authMiddleware, upload.array('attachments', 5), async
 
 // Grade homework submission
 router.post('/:id/submissions/:submissionId/grade', authMiddleware, requirePermission('homework.grade'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { score, feedback, comments } = req.body;
     
@@ -607,6 +611,7 @@ router.post('/:id/submissions/:submissionId/grade', authMiddleware, requirePermi
 
 // Get homework statistics (teacher view)
 router.get('/:id/statistics', authMiddleware, requirePermission('homework.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const homework = await prisma.homework.findUnique({
       where: { id: Number(req.params.id) },

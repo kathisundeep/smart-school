@@ -1,10 +1,8 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
 import { body, validationResult } from 'express-validator';
 import { authenticateUser, checkPermission } from '../middleware/auth.multitenant';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // ============================================
 // PARENT-TEACHER CHAT SYSTEM
@@ -12,6 +10,7 @@ const prisma = new PrismaClient();
 
 // Get chats for current user
 router.get('/chats', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { status, page = 1, limit = 20 } = req.query;
 
   try {
@@ -113,6 +112,7 @@ router.get('/chats', authenticateUser, async (req, res) => {
 
 // Get single chat with messages
 router.get('/chats/:id', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
   const { page = 1, limit = 50 } = req.query;
 
@@ -224,6 +224,7 @@ router.post('/chats', [
   body('teacherId').isInt(),
   body('subject').notEmpty()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -350,6 +351,7 @@ router.post('/chats/:id/messages', [
   authenticateUser,
   body('message').notEmpty()
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
   const { message, attachments } = req.body;
 
@@ -445,6 +447,7 @@ router.post('/chats/:id/messages', [
 
 // Close chat
 router.post('/chats/:id/close', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
 
   try {
@@ -487,6 +490,7 @@ router.post('/chats/:id/close', authenticateUser, async (req, res) => {
 
 // Get available teachers for parent to chat
 router.get('/available-teachers', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     if (req.user.role.name !== 'PARENT') {
       return res.status(403).json({ message: 'Only parents can access this endpoint' });
@@ -578,6 +582,7 @@ router.get('/available-teachers', authenticateUser, async (req, res) => {
 
 // Mark messages as read
 router.put('/chats/:id/messages/read', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
   const { messageIds } = req.body;
 
@@ -602,6 +607,7 @@ router.put('/chats/:id/messages/read', authenticateUser, async (req, res) => {
 
 // Get unread message count
 router.get('/chats/unread-count', authenticateUser, async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     let where: any = {
       isRead: false,

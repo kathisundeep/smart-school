@@ -51,14 +51,6 @@ export default function RootLayout() {
                 headerShown: false 
               }} 
             />
-            <Stack.Screen 
-              name="modal" 
-              options={{ 
-                presentation: 'modal',
-                headerTitle: 'Modal',
-                headerShown: true
-              }} 
-            />
           </Stack>
         </GestureHandlerRootView>
       </ThemeProvider>

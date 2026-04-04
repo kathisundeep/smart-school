@@ -1,12 +1,10 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs/promises';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Configure multer for receipt uploads
 const storage = multer.diskStorage({
@@ -41,6 +39,7 @@ const upload = multer({
 
 // Get all expenses
 router.get('/', authMiddleware, requirePermission('expense.read'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { 
       page = 1, 
@@ -150,6 +149,7 @@ router.get('/', authMiddleware, requirePermission('expense.read'), async (req: a
 
 // Get expense by ID
 router.get('/:id', authMiddleware, requirePermission('expense.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const expense = await prisma.expense.findUnique({
       where: { id: Number(req.params.id) },
@@ -200,6 +200,7 @@ router.get('/:id', authMiddleware, requirePermission('expense.read'), async (req
 
 // Create expense
 router.post('/', authMiddleware, requirePermission('expense.create'), upload.array('receipts', 5), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       title,
@@ -318,6 +319,7 @@ router.post('/', authMiddleware, requirePermission('expense.create'), upload.arr
 
 // Update expense
 router.put('/:id', authMiddleware, requirePermission('expense.update'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const expense = await prisma.expense.findUnique({
       where: { id: Number(req.params.id) }
@@ -395,6 +397,7 @@ router.put('/:id', authMiddleware, requirePermission('expense.update'), async (r
 
 // Approve/Reject expense
 router.put('/:id/status', authMiddleware, requirePermission('expense.approve'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { status, comment } = req.body;
     
@@ -491,6 +494,7 @@ router.put('/:id/status', authMiddleware, requirePermission('expense.approve'), 
 
 // Delete expense
 router.delete('/:id', authMiddleware, requirePermission('expense.delete'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const expense = await prisma.expense.findUnique({
       where: { id: Number(req.params.id) },
@@ -533,6 +537,7 @@ router.delete('/:id', authMiddleware, requirePermission('expense.delete'), async
 
 // Get expense categories
 router.get('/categories/list', authMiddleware, requirePermission('expense.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const categories = await prisma.expenseCategory.findMany({
       include: {
@@ -552,6 +557,7 @@ router.get('/categories/list', authMiddleware, requirePermission('expense.read')
 
 // Create expense category
 router.post('/categories', authMiddleware, requirePermission('expense.admin'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { name, description, budget } = req.body;
     
@@ -579,6 +585,7 @@ router.post('/categories', authMiddleware, requirePermission('expense.admin'), a
 
 // Get expense analytics
 router.get('/analytics/summary', authMiddleware, requirePermission('expense.read'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { startDate, endDate, groupBy = 'category' } = req.query;
     

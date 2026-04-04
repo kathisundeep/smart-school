@@ -1,11 +1,10 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import { body, validationResult } from 'express-validator';
-import { authenticateSuperAdmin, authenticateSchoolAdmin } from '../middleware/auth.multitenant';
+import { authenticateSuperAdmin, authenticateSchoolAdmin, authenticate } from '../middleware/auth.multitenant';
+import { isValidUsername, checkUsername, generateUniqueUsername } from '../lib/username-utils';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 // ============================================
 // SUPER ADMIN ROUTES - SCHOOL MANAGEMENT
@@ -13,6 +12,7 @@ const prisma = new PrismaClient();
 
 // Get all schools
 router.get('/schools', authenticateSuperAdmin, async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const schools = await prisma.school.findMany({
       include: {
@@ -50,6 +50,7 @@ router.post('/schools', [
   body('adminFirstName').notEmpty(),
   body('adminLastName').notEmpty(),
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -206,7 +207,7 @@ router.post('/schools', [
         data: {
           schoolId: school.id,
           email: adminEmail,
-          username: adminEmail.split('@')[0],
+          username: await generateUniqueUsername(tx, adminEmail),
           password: hashedPassword,
           firstName: adminFirstName,
           lastName: adminLastName,
@@ -245,6 +246,7 @@ router.post('/schools', [
 
 // Update school
 router.put('/schools/:id', authenticateSuperAdmin, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
   const updates = req.body;
 
@@ -262,6 +264,7 @@ router.put('/schools/:id', authenticateSuperAdmin, async (req, res) => {
 
 // Toggle school status
 router.post('/schools/:id/toggle-status', authenticateSuperAdmin, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
 
   try {
@@ -286,6 +289,7 @@ router.post('/schools/:id/toggle-status', authenticateSuperAdmin, async (req, re
 
 // Get school dashboard stats
 router.get('/schools/:id/stats', authenticateSuperAdmin, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { id } = req.params;
 
   try {
@@ -308,6 +312,7 @@ router.get('/schools/:id/stats', authenticateSuperAdmin, async (req, res) => {
 
 // Get all users in school
 router.get('/:schoolId/users', authenticateSchoolAdmin, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { schoolId } = req.params;
   const { role, search, page = 1, limit = 20 } = req.query;
 
@@ -366,6 +371,27 @@ router.get('/:schoolId/users', authenticateSchoolAdmin, async (req, res) => {
   }
 });
 
+// Check username availability + suggestions
+router.get('/:schoolId/check-username/:username', authenticate, async (req, res) => {
+  const prisma = (req as any).prisma;
+  try {
+    const { username } = req.params;
+    const lowerUsername = username.toLowerCase();
+
+    // Validate format
+    const validation = isValidUsername(lowerUsername);
+    if (!validation.valid) {
+      return res.status(400).json({ available: false, error: validation.error });
+    }
+
+    // Check availability
+    const result = await checkUsername(prisma, lowerUsername);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to check username', error });
+  }
+});
+
 // Create user (Admin/Management can create any user type)
 router.post('/:schoolId/users', [
   authenticateSchoolAdmin,
@@ -375,6 +401,7 @@ router.post('/:schoolId/users', [
   body('roleId').isInt(),
   body('password').isLength({ min: 8 })
 ], async (req, res) => {
+  const prisma = (req as any).prisma;
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -410,18 +437,35 @@ router.post('/:schoolId/users', [
       return res.status(400).json({ message: 'Invalid role' });
     }
 
+    // Handle username: validate if provided, auto-generate if not
+    let finalUsername = req.body.username?.toLowerCase();
+    if (finalUsername) {
+      const validation = isValidUsername(finalUsername);
+      if (!validation.valid) {
+        return res.status(400).json({ message: validation.error });
+      }
+      const availability = await checkUsername(prisma, finalUsername);
+      if (!availability.available) {
+        return res.status(409).json({
+          message: 'Username already taken',
+          suggestions: availability.suggestions,
+        });
+      }
+    } else {
+      finalUsername = await generateUniqueUsername(prisma, email);
+    }
+
     // Create user with role-specific profile
     const hashedPassword = await bcrypt.hash(password, 10);
-    
-    const result = await prisma.$transaction(async (tx) => {
+
+    const result = await prisma.$transaction(async (tx: any) => {
       const user = await tx.user.create({
         data: {
           schoolId: parseInt(schoolId),
           email,
-          username: email.split('@')[0],
+          username: finalUsername,
           password: hashedPassword,
-          firstName,
-          lastName,
+          name: `${firstName} ${lastName}`.trim(),
           phone,
           roleId,
           isActive: true
@@ -495,6 +539,7 @@ router.post('/:schoolId/users', [
 
 // Update user
 router.put('/:schoolId/users/:userId', authenticateSchoolAdmin, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { schoolId, userId } = req.params;
   const updates = req.body;
 
@@ -518,6 +563,7 @@ router.put('/:schoolId/users/:userId', authenticateSchoolAdmin, async (req, res)
 
 // Toggle user status
 router.post('/:schoolId/users/:userId/toggle-status', authenticateSchoolAdmin, async (req, res) => {
+  const prisma = (req as any).prisma;
   const { schoolId, userId } = req.params;
 
   try {

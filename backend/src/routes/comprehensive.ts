@@ -1,14 +1,13 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // ===== HOSTEL MANAGEMENT (Sprint 8) =====
 
 // Get hostel blocks
 router.get('/hostel/blocks', authMiddleware, async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const blocks = await prisma.hostelBlock.findMany({
       where: { isActive: true },
@@ -39,6 +38,7 @@ router.get('/hostel/blocks', authMiddleware, async (req, res) => {
 
 // Allocate hostel room
 router.post('/hostel/allocate', authMiddleware, requirePermission('hostel.allocate'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { roomId, studentId, academicYear } = req.body;
     
@@ -98,6 +98,7 @@ router.post('/hostel/allocate', authMiddleware, requirePermission('hostel.alloca
 
 // Get assets
 router.get('/assets', authMiddleware, requirePermission('asset.read'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { page = 1, limit = 20, search, categoryId, status } = req.query;
     
@@ -160,6 +161,7 @@ router.get('/assets', authMiddleware, requirePermission('asset.read'), async (re
 
 // Create asset
 router.post('/assets', authMiddleware, requirePermission('asset.create'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       categoryId,
@@ -210,6 +212,7 @@ router.post('/assets', authMiddleware, requirePermission('asset.create'), async 
 
 // Get student health record
 router.get('/health/:studentId', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     // Check permissions - student can see own, parents can see children's, staff can see all
     const user = await prisma.user.findUnique({
@@ -281,6 +284,7 @@ router.get('/health/:studentId', authMiddleware, async (req: any, res) => {
 
 // Update health record
 router.put('/health/:studentId', authMiddleware, requirePermission('health.update'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       height,
@@ -366,6 +370,7 @@ router.put('/health/:studentId', authMiddleware, requirePermission('health.updat
 
 // Issue certificate
 router.post('/certificates', authMiddleware, requirePermission('certificate.issue'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       studentId,
@@ -420,6 +425,7 @@ router.post('/certificates', authMiddleware, requirePermission('certificate.issu
 
 // Get alumni directory
 router.get('/alumni', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { page = 1, limit = 20, search, graduationYear } = req.query;
     
@@ -477,6 +483,7 @@ router.get('/alumni', authMiddleware, async (req: any, res) => {
 
 // Post job opportunity
 router.post('/jobs', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       title,
@@ -530,6 +537,7 @@ router.post('/jobs', authMiddleware, async (req: any, res) => {
 
 // Get comprehensive dashboard stats
 router.get('/analytics/dashboard', authMiddleware, requirePermission('analytics.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const currentYear = new Date().getFullYear().toString();
     
@@ -624,6 +632,7 @@ router.get('/analytics/dashboard', authMiddleware, requirePermission('analytics.
 
 // Log system activity
 router.post('/system/log', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { action, details, ipAddress, userAgent } = req.body;
     

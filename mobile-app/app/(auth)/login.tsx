@@ -15,7 +15,6 @@ import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useConfigStore } from '@/stores/useConfigStore';
-import { authService } from '@/services/authService';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -30,53 +29,45 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email || !password) {
-      Alert.alert('Error', 'Please enter email and password');
+      Alert.alert('Error', 'Please enter username/email and password');
       return;
     }
 
     try {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      await login(email, password, schoolCode);
+      clearError();
       
-      // Check if biometrics can be setup
-      const canUseBiometrics = await authService.isBiometricsEnabled(email);
-      if (!canUseBiometrics) {
-        setShowBiometric(true);
-      }
+      console.log('🚀 Attempting login with:', { email, schoolCode: schoolCode || 'DEMO2024' });
       
+      // Call the new authentication system
+      await login(email, password, schoolCode || 'DEMO2024');
+      
+      console.log('✅ Login successful, navigating to dashboard');
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.replace('/');
     } catch (error: any) {
+      console.error('❌ Login failed:', error);
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert('Login Failed', error.message);
+      Alert.alert('Login Failed', error.message || 'Please check your credentials and try again.');
     }
   };
 
   const handleBiometricLogin = async () => {
-    if (!email) {
-      Alert.alert('Error', 'Please enter email first');
-      return;
-    }
-
-    try {
-      await authService.loginWithBiometrics(email);
-      // await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      router.replace('/');
-    } catch (error: any) {
-      // await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert('Biometric Login Failed', error.message);
-    }
+    Alert.alert(
+      'Biometric Authentication',
+      'Biometric login is not available in the demo version. Please use your email and password to sign in.',
+      [{ text: 'OK' }]
+    );
   };
 
   const setupBiometrics = async () => {
-    try {
-      await authService.setupBiometrics(email, password);
-      // await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      Alert.alert('Success', 'Biometric authentication setup successfully!');
-      setShowBiometric(false);
-    } catch (error: any) {
-      Alert.alert('Setup Failed', error.message);
-    }
+    Alert.alert(
+      'Biometric Setup',
+      'Biometric authentication setup is not available in the demo version.',
+      [
+        { text: 'OK', onPress: () => setShowBiometric(false) }
+      ]
+    );
   };
 
   const theme = {
@@ -114,11 +105,11 @@ export default function LoginScreen() {
                 borderColor: theme.border,
                 color: theme.text
               }]}
-              placeholder="Email"
+              placeholder="Username or Email"
               placeholderTextColor={theme.textSecondary}
               value={email}
               onChangeText={setEmail}
-              keyboardType="email-address"
+              keyboardType="default"
               autoCapitalize="none"
               autoCorrect={false}
             />

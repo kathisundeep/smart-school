@@ -1,12 +1,10 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs/promises';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -41,6 +39,7 @@ const upload = multer({
 
 // Get all media files/folders
 router.get('/', authMiddleware, requirePermission('media.read'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { 
       page = 1, 
@@ -147,6 +146,7 @@ router.get('/', authMiddleware, requirePermission('media.read'), async (req: any
 
 // Get albums (showcase)
 router.get('/albums', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { page = 1, limit = 12, search, isPublic } = req.query;
     
@@ -208,6 +208,7 @@ router.get('/albums', authMiddleware, async (req: any, res) => {
 
 // Get single album
 router.get('/albums/:id', authMiddleware, async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const album = await prisma.album.findUnique({
       where: { id: Number(req.params.id) },
@@ -253,6 +254,7 @@ router.get('/albums/:id', authMiddleware, async (req, res) => {
 
 // Create album
 router.post('/albums', authMiddleware, requirePermission('media.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { name, description, isPublic = false, coverImageId } = req.body;
     
@@ -289,6 +291,7 @@ router.post('/albums', authMiddleware, requirePermission('media.create'), async 
 
 // Add files to album
 router.post('/albums/:id/files', authMiddleware, requirePermission('media.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { fileIds } = req.body;
     
@@ -336,6 +339,7 @@ router.post('/albums/:id/files', authMiddleware, requirePermission('media.create
 
 // Upload media file
 router.post('/upload', authMiddleware, requirePermission('media.create'), upload.single('file'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded', success: false });
@@ -422,6 +426,7 @@ router.post('/upload', authMiddleware, requirePermission('media.create'), upload
 
 // Create folder
 router.post('/folders', authMiddleware, requirePermission('media.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { name, description, parentId } = req.body;
     
@@ -457,6 +462,7 @@ router.post('/folders', authMiddleware, requirePermission('media.create'), async
 
 // Update media file
 router.put('/:id', authMiddleware, requirePermission('media.update'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { title, description, folderId, isPublic, tags } = req.body;
     
@@ -519,6 +525,7 @@ router.put('/:id', authMiddleware, requirePermission('media.update'), async (req
 
 // Delete media file
 router.delete('/:id', authMiddleware, requirePermission('media.delete'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const mediaFile = await prisma.mediaFile.findUnique({
       where: { id: Number(req.params.id) }
@@ -550,6 +557,7 @@ router.delete('/:id', authMiddleware, requirePermission('media.delete'), async (
 
 // Share media file
 router.post('/:id/share', authMiddleware, requirePermission('media.share'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { expiresIn = 7 } = req.body; // Days
     
@@ -591,8 +599,9 @@ router.post('/:id/share', authMiddleware, requirePermission('media.share'), asyn
   }
 });
 
-// Access shared media file
+// Access shared media file (public endpoint - requires tenant middleware on the router level)
 router.get('/shared/:token', async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const share = await prisma.mediaShare.findUnique({
       where: { token: req.params.token },

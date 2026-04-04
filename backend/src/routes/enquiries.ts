@@ -1,12 +1,11 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all enquiries
 router.get('/', authMiddleware, requirePermission('enquiry.read'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { status, priority, assignedToId, page = 1, limit = 20, search } = req.query;
     
@@ -69,6 +68,7 @@ router.get('/', authMiddleware, requirePermission('enquiry.read'), async (req: a
 
 // Get single enquiry
 router.get('/:id', authMiddleware, requirePermission('enquiry.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const enquiry = await prisma.enquiry.findUnique({
       where: { id: Number(req.params.id) },
@@ -100,6 +100,7 @@ router.get('/:id', authMiddleware, requirePermission('enquiry.read'), async (req
 
 // Create enquiry
 router.post('/', authMiddleware, requirePermission('enquiry.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     // Generate enquiry number
     const count = await prisma.enquiry.count();
@@ -144,6 +145,7 @@ router.post('/', authMiddleware, requirePermission('enquiry.create'), async (req
 
 // Update enquiry
 router.put('/:id', authMiddleware, requirePermission('enquiry.update'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const existingEnquiry = await prisma.enquiry.findUnique({
       where: { id: Number(req.params.id) }
@@ -188,6 +190,7 @@ router.put('/:id', authMiddleware, requirePermission('enquiry.update'), async (r
 
 // Delete enquiry
 router.delete('/:id', authMiddleware, requirePermission('enquiry.delete'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const enquiry = await prisma.enquiry.findUnique({
       where: { id: Number(req.params.id) },
@@ -223,6 +226,7 @@ router.delete('/:id', authMiddleware, requirePermission('enquiry.delete'), async
 
 // Add follow-up
 router.post('/:id/followups', authMiddleware, requirePermission('enquiry.update'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const enquiry = await prisma.enquiry.findUnique({
       where: { id: Number(req.params.id) }
@@ -256,6 +260,7 @@ router.post('/:id/followups', authMiddleware, requirePermission('enquiry.update'
 
 // Convert to application
 router.post('/:id/convert', authMiddleware, requirePermission('application.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const enquiry = await prisma.enquiry.findUnique({
       where: { id: Number(req.params.id) },

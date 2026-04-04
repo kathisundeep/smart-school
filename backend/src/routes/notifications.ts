@@ -1,12 +1,11 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get notifications for the current user
 router.get('/', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { page = 1, limit = 20, isRead, type, channel, startDate, endDate } = req.query;
     
@@ -82,6 +81,7 @@ router.get('/', authMiddleware, async (req: any, res) => {
 
 // Get single notification
 router.get('/:id', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const notification = await prisma.notification.findUnique({
       where: { id: Number(req.params.id) },
@@ -115,6 +115,7 @@ router.get('/:id', authMiddleware, async (req: any, res) => {
 
 // Create notification (bulk send)
 router.post('/send', authMiddleware, requirePermission('notification.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { 
       title, 
@@ -226,6 +227,7 @@ router.post('/send', authMiddleware, requirePermission('notification.create'), a
 
 // Mark notification as read
 router.put('/:id/read', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const notification = await prisma.notification.findUnique({
       where: { id: Number(req.params.id) }
@@ -257,6 +259,7 @@ router.put('/:id/read', authMiddleware, async (req: any, res) => {
 
 // Mark all notifications as read
 router.put('/mark-all-read', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const result = await prisma.notification.updateMany({
       where: {
@@ -281,6 +284,7 @@ router.put('/mark-all-read', authMiddleware, async (req: any, res) => {
 
 // Delete notification
 router.delete('/:id', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const notification = await prisma.notification.findUnique({
       where: { id: Number(req.params.id) }
@@ -308,6 +312,7 @@ router.delete('/:id', authMiddleware, async (req: any, res) => {
 
 // Get notification history/logs (admin only)
 router.get('/logs/history', authMiddleware, requirePermission('notification.admin'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { page = 1, limit = 20, startDate, endDate } = req.query;
     
@@ -359,6 +364,7 @@ router.get('/logs/history', authMiddleware, requirePermission('notification.admi
 
 // Get notification templates
 router.get('/templates', authMiddleware, requirePermission('notification.create'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const templates = await prisma.notificationTemplate.findMany({
       orderBy: { name: 'asc' }
@@ -373,6 +379,7 @@ router.get('/templates', authMiddleware, requirePermission('notification.create'
 
 // Create notification template
 router.post('/templates', authMiddleware, requirePermission('notification.admin'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { name, title, message, type = 'info', channel = 'in-app', variables } = req.body;
     

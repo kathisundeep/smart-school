@@ -1,12 +1,11 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all events
 router.get('/', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { 
       page = 1, 
@@ -156,6 +155,7 @@ router.get('/', authMiddleware, async (req: any, res) => {
 
 // Get single event
 router.get('/:id', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const event = await prisma.event.findUnique({
       where: { id: Number(req.params.id) },
@@ -221,6 +221,7 @@ router.get('/:id', authMiddleware, async (req: any, res) => {
 
 // Create event
 router.post('/', authMiddleware, requirePermission('event.create'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       title,
@@ -282,12 +283,12 @@ router.post('/', authMiddleware, requirePermission('event.create'), async (req: 
     
     // Create recurring events if needed
     if (isRecurring && recurrenceRule) {
-      const recurringEvents = await createRecurringEvents(event, recurrenceRule);
+      const recurringEvents = await createRecurringEvents(prisma, event, recurrenceRule);
       console.log(`Created ${recurringEvents.length} recurring events`);
     }
     
     // Send notifications
-    await sendEventNotifications(event, 'created', req.user);
+    await sendEventNotifications(prisma, event, 'created', req.user);
     
     const createdEvent = await prisma.event.findUnique({
       where: { id: event.id },
@@ -309,6 +310,7 @@ router.post('/', authMiddleware, requirePermission('event.create'), async (req: 
 
 // Update event
 router.put('/:id', authMiddleware, requirePermission('event.update'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const event = await prisma.event.findUnique({
       where: { id: Number(req.params.id) }
@@ -373,7 +375,7 @@ router.put('/:id', authMiddleware, requirePermission('event.update'), async (req
     }
     
     // Send update notifications
-    await sendEventNotifications(updated, 'updated', req.user);
+    await sendEventNotifications(prisma, updated, 'updated', req.user);
     
     const updatedEvent = await prisma.event.findUnique({
       where: { id: Number(req.params.id) },
@@ -399,6 +401,7 @@ router.put('/:id', authMiddleware, requirePermission('event.update'), async (req
 
 // Delete event
 router.delete('/:id', authMiddleware, requirePermission('event.delete'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const event = await prisma.event.findUnique({
       where: { id: Number(req.params.id) }
@@ -421,6 +424,7 @@ router.delete('/:id', authMiddleware, requirePermission('event.delete'), async (
 
 // RSVP to event
 router.post('/:id/rsvp', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { status = 'attending', note } = req.body;
     
@@ -499,6 +503,7 @@ router.post('/:id/rsvp', authMiddleware, async (req: any, res) => {
 
 // Get calendar view
 router.get('/calendar/view', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { month, year } = req.query;
     
@@ -593,7 +598,7 @@ router.get('/calendar/view', authMiddleware, async (req: any, res) => {
 });
 
 // Helper function to create recurring events
-async function createRecurringEvents(baseEvent: any, pattern: any) {
+async function createRecurringEvents(prisma: any, baseEvent: any, pattern: any) {
   const recurringEvents = [];
   const { frequency, interval = 1, count, until, daysOfWeek } = pattern;
   
@@ -647,7 +652,7 @@ async function createRecurringEvents(baseEvent: any, pattern: any) {
 }
 
 // Helper function to send event notifications
-async function sendEventNotifications(event: any, action: string, user: any) {
+async function sendEventNotifications(prisma: any, event: any, action: string, user: any) {
   try {
     let recipients: number[] = [];
     

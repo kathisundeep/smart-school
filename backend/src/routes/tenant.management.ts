@@ -1,12 +1,12 @@
 import express from 'express';
 import bcrypt from 'bcrypt';
-import { PrismaClient } from '@prisma/client';
 import { body, validationResult } from 'express-validator';
 import { superAdminOnly } from '../middleware/auth.multitenant';
-import { generatePermissions } from '../middleware/auth.multitenant';
+import { generateUniqueUsername } from '../lib/username-utils';
+import { getMasterPrisma } from '../lib/prisma-master';
 
 const router = express.Router();
-const prisma = new PrismaClient();
+const prisma = getMasterPrisma();
 
 // All routes require super admin authentication
 router.use(superAdminOnly);
@@ -253,7 +253,7 @@ router.post('/tenants', [
           tenantId: tenant.id,
           schoolId: school.id,
           email: adminEmail,
-          username: adminEmail.split('@')[0],
+          username: await generateUniqueUsername(tx, adminEmail),
           password: hashedPassword,
           name: adminName,
           phone,

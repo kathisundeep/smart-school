@@ -1,12 +1,11 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authMiddleware, requirePermission } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get all books
 router.get('/books', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { 
       page = 1, 
@@ -73,6 +72,7 @@ router.get('/books', authMiddleware, async (req: any, res) => {
 
 // Get single book
 router.get('/books/:id', authMiddleware, async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const book = await prisma.book.findUnique({
       where: { id: Number(req.params.id) },
@@ -105,6 +105,7 @@ router.get('/books/:id', authMiddleware, async (req, res) => {
 
 // Create book
 router.post('/books', authMiddleware, requirePermission('library.create'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const {
       isbn,
@@ -155,6 +156,7 @@ router.post('/books', authMiddleware, requirePermission('library.create'), async
 
 // Borrow book
 router.post('/books/:id/borrow', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { dueDate, borrowerId } = req.body;
     
@@ -238,6 +240,7 @@ router.post('/books/:id/borrow', authMiddleware, async (req: any, res) => {
 
 // Return book
 router.post('/books/:id/return', authMiddleware, requirePermission('library.issue'), async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { borrowRecordId, fine = 0 } = req.body;
     
@@ -314,6 +317,7 @@ router.post('/books/:id/return', authMiddleware, requirePermission('library.issu
 
 // Get borrowed books for user
 router.get('/my-books', authMiddleware, async (req: any, res) => {
+  const prisma = (req as any).prisma;
   try {
     const borrowedBooks = await prisma.bookBorrow.findMany({
       where: {
@@ -341,6 +345,7 @@ router.get('/my-books', authMiddleware, async (req: any, res) => {
 
 // Get overdue books
 router.get('/overdue', authMiddleware, requirePermission('library.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const overdueBooks = await prisma.bookBorrow.findMany({
       where: {
@@ -372,6 +377,7 @@ router.get('/overdue', authMiddleware, requirePermission('library.read'), async 
 
 // Library statistics
 router.get('/stats', authMiddleware, requirePermission('library.read'), async (req, res) => {
+  const prisma = (req as any).prisma;
   try {
     const [
       totalBooks,

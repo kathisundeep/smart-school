@@ -2,6 +2,7 @@
 import * as SecureStore from 'expo-secure-store';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { User } from '@/types/config';
+import { MockApiService } from './mockApiService';
 
 interface LoginRequest {
   email: string;
@@ -16,29 +17,49 @@ interface LoginResponse {
 }
 
 class AuthService {
-  private baseUrl = 'http://localhost:4000/api'; // This should come from config
+  private baseUrl = 'http://localhost:4000/api'; // For future real API
   private tokenKey = 'auth_token';
   private refreshTokenKey = 'refresh_token';
+  private useMockApi = true; // Set to false when real API is available
+
+  /**
+   * Sanitize key for SecureStore - only alphanumeric, dots, dashes, and underscores allowed
+   */
+  private sanitizeKey(key: string): string {
+    return key.replace(/[^a-zA-Z0-9._-]/g, '_');
+  }
 
   /**
    * Login with email and password
    */
   async login(credentials: LoginRequest): Promise<LoginResponse> {
     try {
-      const response = await fetch(`${this.baseUrl}/auth/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(credentials),
-      });
+      let data: LoginResponse;
+      
+      if (this.useMockApi) {
+        // Use mock API for development/testing
+        data = await MockApiService.login(
+          credentials.email, 
+          credentials.password, 
+          credentials.schoolCode
+        );
+      } else {
+        // Real API call (when available)
+        const response = await fetch(`${this.baseUrl}/auth/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(credentials),
+        });
 
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Login failed');
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.message || 'Login failed');
+        }
+
+        data = await response.json();
       }
-
-      const data = await response.json();
       
       // Store tokens securely
       await this.storeTokens(data.token, data.refreshToken);
@@ -64,7 +85,8 @@ class AuthService {
       }
 
       // Get stored biometric token
-      const biometricToken = await SecureStore.getItemAsync(`biometric_${email}`);
+      const biometricKey = this.sanitizeKey(`biometric_${email}`);
+      const biometricToken = await SecureStore.getItemAsync(biometricKey);
       if (!biometricToken) {
         throw new Error('No biometric credentials stored');
       }
@@ -134,10 +156,12 @@ class AuthService {
       const { biometricToken } = await response.json();
       
       // Store biometric token securely
-      await SecureStore.setItemAsync(`biometric_${email}`, biometricToken);
+      const biometricKey = this.sanitizeKey(`biometric_${email}`);
+      const enabledKey = this.sanitizeKey(`biometric_enabled_${email}`);
+      await SecureStore.setItemAsync(biometricKey, biometricToken);
       
       // Mark biometrics as enabled
-      await SecureStore.setItemAsync(`biometric_enabled_${email}`, 'true');
+      await SecureStore.setItemAsync(enabledKey, 'true');
       
     } catch (error) {
       console.error('Setup biometrics error:', error);
@@ -149,8 +173,10 @@ class AuthService {
    * Check if biometrics is enabled for user
    */
   async isBiometricsEnabled(email: string): Promise<boolean> {
-    const enabled = await SecureStore.getItemAsync(`biometric_enabled_${email}`);
-    const hasToken = await SecureStore.getItemAsync(`biometric_${email}`);
+    const enabledKey = this.sanitizeKey(`biometric_enabled_${email}`);
+    const biometricKey = this.sanitizeKey(`biometric_${email}`);
+    const enabled = await SecureStore.getItemAsync(enabledKey);
+    const hasToken = await SecureStore.getItemAsync(biometricKey);
     return enabled === 'true' && !!hasToken;
   }
 
@@ -188,24 +214,30 @@ class AuthService {
     }
 
     try {
-      const response = await fetch(`${this.baseUrl}/auth/me`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      if (this.useMockApi) {
+        // Use mock API
+        return await MockApiService.getCurrentUser(token);
+      } else {
+        // Real API call
+        const response = await fetch(`${this.baseUrl}/auth/me`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
 
-      if (!response.ok) {
-        if (response.status === 401) {
-          // Try to refresh token
-          const newToken = await this.refreshAccessToken();
-          if (newToken) {
-            return this.getCurrentUser();
+        if (!response.ok) {
+          if (response.status === 401) {
+            // Try to refresh token
+            const newToken = await this.refreshAccessToken();
+            if (newToken) {
+              return this.getCurrentUser();
+            }
           }
+          throw new Error('Failed to get user information');
         }
-        throw new Error('Failed to get user information');
-      }
 
-      return await response.json();
+        return await response.json();
+      }
     } catch (error) {
       console.error('Get current user error:', error);
       throw error;

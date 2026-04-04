@@ -1,12 +1,11 @@
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
 import { authenticate, requirePermission, AuthRequest } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Get leave requests
 router.get('/', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { status, leaveType, staffId, page = 1, limit = 20 } = req.query;
     const skip = (Number(page) - 1) * Number(limit);
@@ -67,6 +66,7 @@ router.get('/', authenticate, async (req: AuthRequest, res) => {
 
 // Create leave request
 router.post('/', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { leaveType, startDate, endDate, reason, staffId } = req.body;
     
@@ -142,6 +142,7 @@ router.post('/', authenticate, async (req: AuthRequest, res) => {
 
 // Get leave request details
 router.get('/:id', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const leaveRequest = await prisma.leaveRequest.findUnique({
       where: { id: Number(req.params.id) },
@@ -179,6 +180,7 @@ router.get('/:id', authenticate, async (req: AuthRequest, res) => {
 
 // Approve/Reject leave request
 router.put('/:id/status', authenticate, requirePermission('leave.approve'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { status, approverNotes } = req.body;
     const approvedById = req.user!.id;
@@ -243,6 +245,7 @@ router.put('/:id/status', authenticate, requirePermission('leave.approve'), asyn
 
 // Cancel leave request
 router.delete('/:id', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const leaveRequest = await prisma.leaveRequest.findUnique({
       where: { id: Number(req.params.id) },
@@ -282,6 +285,7 @@ router.delete('/:id', authenticate, async (req: AuthRequest, res) => {
 
 // Get leave balance
 router.get('/balance/:staffId', authenticate, async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const staffId = Number(req.params.staffId);
     const year = Number(req.query.year || new Date().getFullYear());
@@ -354,6 +358,7 @@ router.get('/balance/:staffId', authenticate, async (req: AuthRequest, res) => {
 
 // Get leave calendar
 router.get('/calendar', authenticate, requirePermission('leave.view_all'), async (req: AuthRequest, res) => {
+  const prisma = (req as any).prisma;
   try {
     const { month, year, department } = req.query;
     
